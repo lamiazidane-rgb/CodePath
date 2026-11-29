@@ -23,8 +23,12 @@ public final class NavigationService {
 
     public static NavigationService getInstance() { return INSTANCE; }
 
-    /** Appelé une seule fois par MainLayout. */
-    public void setContentHost(Pane contentHost) { this.contentHost = contentHost; }
+    /** Appelé par chaque nouveau MainLayout : la zone change, la page doit être reconstruite. */
+    public void setContentHost(Pane contentHost) {
+        this.contentHost = contentHost;
+        this.currentRole = null;
+        this.currentRoute.set(null);
+    }
 
     public ReadOnlyObjectProperty<Route> currentRouteProperty() { return currentRoute; }
 

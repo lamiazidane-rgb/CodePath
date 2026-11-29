@@ -1,6 +1,10 @@
 package com.pylo.view.pages.visitor;
 
+import javafx.animation.FadeTransition;
 import javafx.animation.Interpolator;
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
+import javafx.animation.Timeline;
 import javafx.animation.TranslateTransition;
 import javafx.geometry.HPos;
 import javafx.geometry.Pos;
@@ -8,6 +12,7 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
@@ -27,11 +32,18 @@ import javafx.util.Duration;
 import org.kordamp.ikonli.javafx.FontIcon;
 
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.function.Consumer;
 
-/** Petites briques communes aux pages visiteur (accueil, connexion, inscription). Aucune image : tout est dessiné en code. */
+/** Briques communes aux pages visiteur : accueil, connexion, inscription. */
 final class VisitorUi {
 
     private VisitorUi() { }
+
+    /** Les trois densities gérées par la fenêtre (desktop, tablette, fenêtre étroite). */
+    enum LayoutMode { WIDE, MEDIUM, COMPACT }
 
     static void style(Parent root) {
         root.getStyleClass().add("vs-root");
@@ -70,6 +82,12 @@ final class VisitorUi {
         return r;
     }
 
+    static StackPane chip(String text, String css) {
+        StackPane chip = new StackPane(lbl(text, "vs-chip-text"));
+        chip.getStyleClass().addAll("vs-chip", css);
+        return chip;
+    }
+
     static HBox logo(boolean light) {
         StackPane mark = new StackPane(ico("fth-code", "vs-logo-icon"));
         mark.getStyleClass().add("vs-logo-mark");
@@ -81,22 +99,111 @@ final class VisitorUi {
         return box;
     }
 
-    /** Grille de {@code cols} colonnes égales. */
+    /** Grille simple à colonnes égales (utilisée pour les petits blocs statiques). */
     static GridPane grid(int cols, double gap, Node... nodes) {
-        GridPane g = new GridPane();
-        g.setHgap(gap);
-        g.setVgap(gap);
-        for (int c = 0; c < cols; c++) {
-            ColumnConstraints cc = new ColumnConstraints();
-            cc.setPercentWidth(100.0 / cols);
-            cc.setHalignment(HPos.LEFT);
-            g.getColumnConstraints().add(cc);
-        }
-        for (int i = 0; i < nodes.length; i++) {
-            GridPane.setFillWidth(nodes[i], true);
-            g.add(nodes[i], i % cols, i / cols);
-        }
+        ResponsiveGrid g = new ResponsiveGrid(cols, Math.max(2, cols - 2), 1, gap, nodes);
+        g.accept(LayoutMode.WIDE);
         return g;
+    }
+
+    /**
+     * Grille qui se recompose selon la largeur de la fenêtre.
+     * Les nœuds restent les mêmes : les cibles de navigation ne changent pas.
+     */
+    static final class ResponsiveGrid extends GridPane implements Consumer<VisitorUi.LayoutMode> {
+        private final List<Node> cells;
+        private final int wide;
+        private final int medium;
+        private final int compact;
+        private final double gap;
+        private int current = -1;
+
+        ResponsiveGrid(int wide, int medium, int compact, double gap, Node... nodes) {
+            this.wide = wide;
+            this.medium = medium;
+            this.compact = compact;
+            this.gap = gap;
+            this.cells = new ArrayList<>(Arrays.asList(nodes));
+            setHgap(gap);
+            setVgap(gap);
+        }
+
+        @Override
+        public void accept(LayoutMode mode) {
+            int cols = switch (mode) {
+                case WIDE -> wide;
+                case MEDIUM -> medium;
+                case COMPACT -> compact;
+            };
+            if (cols == current) {
+                return;
+            }
+            current = cols;
+            getChildren().clear();
+            getColumnConstraints().clear();
+            for (int c = 0; c < cols; c++) {
+                ColumnConstraints cc = new ColumnConstraints();
+                cc.setPercentWidth(100.0 / cols);
+                cc.setHalignment(HPos.LEFT);
+                getColumnConstraints().add(cc);
+            }
+            for (int i = 0; i < cells.size(); i++) {
+                GridPane.setFillWidth(cells.get(i), true);
+                add(cells.get(i), i % cols, i / cols);
+            }
+        }
+    }
+
+    /** Entrée discrète : opacité + léger décalage vertical, une seule fois. */
+    static <T extends Node> T reveal(T node, double delaySeconds) {
+        Runnable play = () -> {
+            node.setOpacity(0);
+            node.setTranslateY(14);
+            Timeline timeline = new Timeline(
+                    new KeyFrame(Duration.seconds(delaySeconds),
+                            new KeyValue(node.opacityProperty(), 0, Interpolator.EASE_BOTH),
+                            new KeyValue(node.translateYProperty(), 14, Interpolator.EASE_BOTH)),
+                    new KeyFrame(Duration.seconds(delaySeconds + 0.55),
+                            new KeyValue(node.opacityProperty(), 1, Interpolator.EASE_BOTH),
+                            new KeyValue(node.translateYProperty(), 0, Interpolator.EASE_BOTH))
+            );
+            timeline.play();
+        };
+        if (node.getScene() != null) {
+            play.run();
+        } else {
+            node.sceneProperty().addListener((obs, was, scene) -> {
+                if (scene != null) {
+                    play.run();
+                }
+            });
+        }
+        return node;
+    }
+
+    /** Défilement animé vers une section (utilisé par la navigation de l'accueil). */
+    static void smoothScroll(ScrollPane pane, Node target) {
+        pane.applyCss();
+        pane.layout();
+        double extra = pane.getContent().getBoundsInLocal().getHeight()
+                - pane.getViewportBounds().getHeight();
+        if (extra <= 0) {
+            return;
+        }
+        double y = target.getBoundsInParent().getMinY() - 28;
+        double value = Math.max(0, Math.min(1, y / extra));
+        Timeline scroll = new Timeline(new KeyFrame(Duration.millis(480),
+                new KeyValue(pane.vvalueProperty(), value, Interpolator.EASE_BOTH)));
+        scroll.play();
+    }
+
+    /** Apparition en fondu d'un contenu (utilisé pour les retours d'exercice). */
+    static void fadeIn(Node node) {
+        node.setOpacity(0);
+        FadeTransition ft = new FadeTransition(Duration.millis(240), node);
+        ft.setFromValue(0);
+        ft.setToValue(1);
+        ft.play();
     }
 
     /** Léger va-et-vient vertical (mis en pause quand le nœud quitte la scène). */
@@ -124,7 +231,7 @@ final class VisitorUi {
         return bob(b, 8, seconds);
     }
 
-    /** Illustration « étudiant devant son bureau » (320 x 250), dessinée avec des formes. */
+    /** Illustration « étudiant devant son bureau » (conservée pour les écrans autonomes). */
     static Pane desk() {
         Pane p = new Pane();
         p.setPrefSize(320, 250);

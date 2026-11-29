@@ -1,44 +1,58 @@
 package com.pylo.view.pages.visitor;
 
+import javafx.animation.Interpolator;
+import javafx.animation.TranslateTransition;
+import javafx.beans.binding.Bindings;
+import javafx.beans.binding.DoubleBinding;
+import javafx.beans.property.SimpleDoubleProperty;
+import javafx.beans.value.ObservableValue;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Cursor;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
-import javafx.scene.control.CheckBox;
-import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
-import javafx.scene.control.Toggle;
-import javafx.scene.control.ToggleButton;
-import javafx.scene.control.ToggleGroup;
-import javafx.scene.control.Tooltip;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.RowConstraints;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import org.kordamp.ikonli.javafx.FontIcon;
+import javafx.scene.text.TextAlignment;
+import javafx.util.Duration;
 
-import static com.pylo.view.pages.visitor.VisitorUi.ico;
-import static com.pylo.view.pages.visitor.VisitorUi.lbl;
+import java.net.URL;
 
 /**
- * Page de connexion ou d'inscription (même mise en page : carte à deux volets).
- * Le traitement est délégué au {@link Handler} : il renvoie un message d'erreur, ou null si tout s'est bien passé
- * (c'est alors à l'appelant de naviguer vers l'espace apprenant / enseignant).
+ * Page d'authentification PYLO (split-screen violet / crème), fidèle au prototype HTML.
+ *
+ * <p>Le traitement reste délégué au {@link Handler} : il renvoie {@code null} en cas de
+ * succès (l'appelant navigue alors vers l'espace du rôle) ou un message d'erreur affiché
+ * dans la bannière. Le volet « mot de passe oublié » est géré localement.</p>
+ *
+ * <p>Image à fournir : {@code /com/pylo/view/images/auth/snake-logo.png}
+ * (logo serpent, fond transparent).</p>
  */
 public final class AuthPage extends ScrollPane {
 
     @FunctionalInterface
     public interface Handler {
-        /** name = null en connexion ; role = "APPRENANT" ou "ENSEIGNANT" en inscription (null en connexion). */
+        /** name = null en connexion ; role = "APPRENANT" en inscription. */
         String submit(String name, String email, String password, String role);
     }
+
+    private static final String IMG = "/images/";
+    private static final String CSS = "/css/pages/auth.css";
+    private static final String EMAIL_REGEX = "[^@\\s]+@[^@\\s]+\\.[^@\\s]+";
+    private static final double WIDE_FROM = 1024;
 
     private final boolean register;
     private final Handler handler;
@@ -49,9 +63,16 @@ public final class AuthPage extends ScrollPane {
     private final TextField email = new TextField();
     private final PasswordField password = new PasswordField();
     private final TextField passwordText = new TextField();
-    private final ToggleGroup roles = new ToggleGroup();
-    private final CheckBox terms = new CheckBox("J'accepte les conditions d'utilisation et la politique de confidentialité");
-    private final Label message = new Label();
+    private final TextField forgotEmail = new TextField();
+
+    private final Label banner = new Label();
+    private final SimpleDoubleProperty snakeWidth = new SimpleDoubleProperty(224);
+
+    private final GridPane split = new GridPane();
+    private StackPane left;
+    private StackPane right;
+    private VBox mainView;
+    private VBox forgotView;
 
     public static AuthPage login(Handler handler, Runnable toRegister, Runnable toHome) {
         return new AuthPage(false, handler, toRegister, toHome);
@@ -67,250 +88,348 @@ public final class AuthPage extends ScrollPane {
         this.switchMode = switchMode;
         this.goHome = goHome;
 
-        VisitorUi.style(this);
-        getStyleClass().add("vs-scroll");
+        URL css = AuthPage.class.getResource(CSS);
+        if (css != null) {
+            getStylesheets().add(css.toExternalForm());
+        }
+        getStyleClass().add("au-scroll");
         setFitToWidth(true);
         setFitToHeight(true);
+        setHbarPolicy(ScrollBarPolicy.NEVER);
 
-        GridPane card = new GridPane();
-        card.getStyleClass().add("vs-auth-card");
-        card.setMaxWidth(1000);
-        card.setMinHeight(590);
-        ColumnConstraints a = new ColumnConstraints();
-        a.setPercentWidth(44);
-        ColumnConstraints b = new ColumnConstraints();
-        b.setPercentWidth(56);
-        card.getColumnConstraints().addAll(a, b);
-        RowConstraints row = new RowConstraints();
-        row.setVgrow(Priority.ALWAYS);
-        card.getRowConstraints().add(row);
-        card.add(leftPanel(), 0, 0);
-        card.add(rightPanel(), 1, 0);
+        left = leftPanel();
+        right = rightPanel();
+        split.getStyleClass().add("au-split");
+        setContent(split);
 
-        StackPane stage = new StackPane(card);
-        stage.getStyleClass().add("vs-auth-stage");
-        stage.setPadding(new Insets(32));
-        setContent(stage);
-    }
-    private String handleLogin(
-            String name,
-            String email,
-            String password,
-            String role) {
-
-        System.out.println("Connexion : " + email);
-
-        return "Identifiants incorrects.";
+        layoutSplit(true);
+        widthProperty().addListener((o, a, b) -> layoutSplit(b.doubleValue() >= WIDE_FROM));
     }
 
-    private String handleRegister(
-            String name,
-            String email,
-            String password,
-            String role) {
+    /* ================================================================ mise en page */
 
-        System.out.println("Inscription : " + name);
-        System.out.println("Rôle : " + role);
-
-        return null;
-    }
-    private static Node vSpacer() {
-        javafx.scene.layout.Region r = new javafx.scene.layout.Region();
-        VBox.setVgrow(r, Priority.ALWAYS);
-        return r;
-    }
-
-    // ---------------------------------------------------------------- volet gauche (illustration)
-
-    private Node leftPanel() {
-        Pane art = VisitorUi.desk();
-        art.getChildren().addAll(
-                VisitorUi.badge("fth-code", 36, 12, 2.6),
-                VisitorUi.badge("fth-zap", 140, 0, 3.1),
-                VisitorUi.badge("fth-book-open", 246, 24, 2.3));
-        HBox artRow = new HBox(art);
-        artRow.setAlignment(Pos.CENTER);
-
-        Label title = lbl(register ? "Apprends Python avec des parcours clairs et guidés."
-                : "Content de te revoir sur PYLO !", "vs-auth-title");
-        title.setWrapText(true);
-        Label sub = lbl(register ? "Cours, exercices et tests de validation, à ton rythme."
-                : "Reprends ton parcours là où tu t'étais arrêté.", "vs-auth-sub");
-        sub.setWrapText(true);
-
-        VBox left = new VBox(16, VisitorUi.logo(true), title, sub, vSpacer(), artRow);
-        left.getStyleClass().add("vs-auth-left");
-        return left;
-    }
-
-    // ---------------------------------------------------------------- volet droit (formulaire)
-
-    private Node rightPanel() {
-        Button home = new Button("Accueil", ico("fth-arrow-left", "vs-link-icon"));
-        home.getStyleClass().add("vs-link");
-        home.setOnAction(e -> goHome.run());
-
-        VBox form = new VBox(16);
-        form.getStyleClass().add("vs-auth-right");
-        form.getChildren().add(home);
-        form.getChildren().add(lbl(register ? "Créer un compte" : "Connexion", "vs-form-title"));
-
-        email.setPromptText("Adresse e-mail");
-        email.getStyleClass().add("vs-input");
-        password.setPromptText("Mot de passe");
-        password.getStyleClass().add("vs-input");
-        passwordText.setPromptText("Mot de passe");
-        passwordText.getStyleClass().add("vs-input");
-        passwordText.textProperty().bindBidirectional(password.textProperty());
-        passwordText.visibleProperty().bind(password.visibleProperty().not());
-        passwordText.managedProperty().bind(passwordText.visibleProperty());
-        password.managedProperty().bind(password.visibleProperty());
-
-        if (register) {
-            name.setPromptText("Nom complet");
-            name.getStyleClass().add("vs-input");
-            form.getChildren().add(line("fth-user", name));
+    private void layoutSplit(boolean wide) {
+        split.getChildren().clear();
+        split.getColumnConstraints().clear();
+        split.getRowConstraints().clear();
+        if (wide) {
+            split.getColumnConstraints().addAll(col(50), col(50));
+            RowConstraints row = new RowConstraints();
+            row.setVgrow(Priority.ALWAYS);
+            split.getRowConstraints().add(row);
+            split.add(left, 0, 0);
+            split.add(right, 1, 0);
+        } else {
+            split.getColumnConstraints().add(col(100));
+            RowConstraints top = new RowConstraints();
+            top.setMinHeight(290);
+            RowConstraints bottom = new RowConstraints();
+            bottom.setVgrow(Priority.ALWAYS);
+            split.getRowConstraints().addAll(top, bottom);
+            split.add(left, 0, 0);
+            split.add(right, 0, 1);
         }
-        form.getChildren().add(line("fth-mail", email));
-        form.getChildren().add(line("fth-lock", new HBox(password, passwordText), eyeButton()));
-
-        if (register) {
-            form.getChildren().add(roleToggle());
-            terms.getStyleClass().add("vs-check");
-            terms.setWrapText(true);
-            form.getChildren().add(terms);
+        snakeWidth.set(wide ? 224 : 160);
+        left.getStyleClass().remove("au-left-narrow");
+        right.getStyleClass().remove("au-right-narrow");
+        if (!wide) {
+            left.getStyleClass().add("au-left-narrow");
+            right.getStyleClass().add("au-right-narrow");
         }
+    }
 
-        message.getStyleClass().add("vs-msg");
-        message.setWrapText(true);
-        message.setVisible(false);
-        message.setManaged(false);
-        form.getChildren().add(message);
+    private static ColumnConstraints col(double percent) {
+        ColumnConstraints c = new ColumnConstraints();
+        c.setPercentWidth(percent);
+        c.setHgrow(Priority.ALWAYS);
+        return c;
+    }
 
-        Button submit = VisitorUi.button(register ? "S'inscrire" : "Se connecter", null, "vs-primary", this::submit);
-        submit.setMaxWidth(Double.MAX_VALUE);
-        form.getChildren().add(submit);
+    /* ================================================================ panneau gauche */
+
+    private StackPane leftPanel() {
+        Button back = button("\u2190  Accueil", goHome, "au-back");
+        lift(back, -1);
+        StackPane.setAlignment(back, Pos.TOP_LEFT);
+        StackPane.setMargin(back, new Insets(24, 0, 0, 24));
+
+        Node snake = img("snake-logo.png", snakeWidth, 240.0 / 220);
+
+        Label py = lbl("PY", "au-wordmark");
+        Label lo = lbl("LO", "au-wordmark", "au-wordmark-accent");
+        Region dot = new Region();
+        dot.getStyleClass().add("au-wordmark-dot");
+        dot.setMinSize(12, 12);
+        dot.setPrefSize(12, 12);
+        dot.setMaxSize(12, 12);
+        HBox.setMargin(dot, new Insets(0, 0, 0, 6));
+        HBox wordmark = new HBox(0, py, lo, dot);
+        wordmark.setAlignment(Pos.BASELINE_CENTER);
+
+        Label tag = lbl("PYTHON ACADEMY", "au-tag");
+
+        VBox brand = new VBox(12, snake, wordmark, tag);
+        brand.setAlignment(Pos.CENTER);
+        VBox.setMargin(tag, new Insets(0, 0, 0, 0));
+
+        StackPane panel = new StackPane(brand, back);
+        panel.getStyleClass().add("au-left");
+        StackPane.setAlignment(brand, Pos.CENTER);
+        return panel;
+    }
+
+    /* ================================================================ panneau droit */
+
+    private StackPane rightPanel() {
+        banner.getStyleClass().add("au-banner");
+        banner.setWrapText(true);
+        banner.setMaxWidth(Double.MAX_VALUE);
+        banner.setVisible(false);
+        banner.setManaged(false);
+
+        mainView = register ? registerView() : loginView();
+        forgotView = forgotView();
+        showView(mainView);
+
+        VBox form = new VBox(0, banner, mainView, forgotView);
+        form.setMaxWidth(360);
+        form.setMaxHeight(Region.USE_PREF_SIZE);
+        VBox.setMargin(banner, new Insets(0, 0, 20, 0));
+
+        StackPane panel = new StackPane(form);
+        panel.getStyleClass().add("au-right");
+        StackPane.setAlignment(form, Pos.CENTER);
+        return panel;
+    }
+
+    private VBox loginView() {
+        Button first = button("Premier accès ?", switchMode, "au-link");
+        Button forgot = button("Mot de passe oublié ?", () -> {
+            hideBanner();
+            showView(forgotView);
+        }, "au-link");
+        HBox links = new HBox(6, first, lbl("|", "au-sep"), forgot);
+        links.setAlignment(Pos.CENTER_LEFT);
+
+        VBox pass = field("Mot de passe", passwordControl("\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022"));
+        pass.getChildren().add(links);
+
+        email.setPromptText("etudiant@pylo.dev");
+        email.getStyleClass().add("au-input");
         email.setOnAction(e -> submit());
         password.setOnAction(e -> submit());
+        passwordText.setOnAction(e -> submit());
 
-        form.getChildren().add(lbl(register ? "Ou s'inscrire avec" : "Ou se connecter avec", "vs-or"));
-        form.getChildren().add(socials());
-
-        Button other = new Button(register ? "Se connecter" : "Créer un compte");
-        other.getStyleClass().add("vs-link-strong");
-        other.setOnAction(e -> switchMode.run());
-        HBox bottom = new HBox(6, lbl(register ? "Déjà un compte ?" : "Pas encore de compte ?", "vs-muted"), other);
-        bottom.setAlignment(Pos.CENTER);
-        form.getChildren().add(bottom);
-        return form;
+        Button submit = submitButton("Se connecter", this::submit);
+        VBox view = new VBox(16, field("Email", email), pass, submit);
+        VBox.setMargin(submit, new Insets(4, 0, 0, 0));
+        return view;
     }
 
-    /** Champ « à la ligne » : icône + saisie (+ boutons) soulignés. */
-    private HBox line(String icon, Node input, Node... extra) {
-        HBox.setHgrow(input, Priority.ALWAYS);
-        if (input instanceof HBox h) {
-            for (Node n : h.getChildren()) {
-                if (n instanceof TextField tf) {
-                    tf.setMaxWidth(Double.MAX_VALUE);
-                    HBox.setHgrow(tf, Priority.ALWAYS);
-                }
+    private VBox registerView() {
+        name.setPromptText("Amine Benali");
+        name.getStyleClass().add("au-input");
+        email.setPromptText("amine@pylo.dev");
+        email.getStyleClass().add("au-input");
+        name.setOnAction(e -> submit());
+        email.setOnAction(e -> submit());
+        password.setOnAction(e -> submit());
+        passwordText.setOnAction(e -> submit());
+
+        VBox pass = field("Mot de passe", passwordControl("\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022"));
+        pass.getChildren().add(button("D\u00e9j\u00e0 inscrit ? Se connecter", switchMode, "au-link"));
+
+        Button submit = submitButton("Cr\u00e9er mon compte", this::submit);
+        VBox view = new VBox(16, field("Nom complet", name), field("Email", email), pass, submit);
+        VBox.setMargin(submit, new Insets(4, 0, 0, 0));
+        return view;
+    }
+
+    private VBox forgotView() {
+        forgotEmail.setPromptText("etudiant@pylo.dev");
+        forgotEmail.getStyleClass().add("au-input");
+        Runnable send = this::sendReset;
+        forgotEmail.setOnAction(e -> send.run());
+
+        VBox emailField = field("Email de r\u00e9cup\u00e9ration", forgotEmail);
+        emailField.getChildren().add(button("\u2190 Retour \u00e0 la connexion", () -> {
+            hideBanner();
+            showView(mainView);
+        }, "au-link"));
+
+        Button submit = submitButton("R\u00e9initialiser le mot de passe", send);
+        VBox view = new VBox(16, emailField, submit);
+        VBox.setMargin(submit, new Insets(4, 0, 0, 0));
+        return view;
+    }
+
+    private void showView(VBox view) {
+        for (VBox v : new VBox[]{mainView, forgotView}) {
+            if (v != null) {
+                boolean on = v == view;
+                v.setVisible(on);
+                v.setManaged(on);
             }
         }
-        HBox box = new HBox(8, ico(icon, "vs-field-icon"), input);
-        box.getChildren().addAll(extra);
-        box.getStyleClass().add("vs-line-box");
-        box.setAlignment(Pos.CENTER_LEFT);
+    }
+
+    /* ================================================================ composants */
+
+    private VBox field(String label, Node control) {
+        VBox box = new VBox(6, lbl(label, "au-label"), control);
+        box.setFillWidth(true);
         return box;
     }
 
-    private Button eyeButton() {
-        FontIcon eye = ico("fth-eye", "vs-field-icon");
-        Button b = new Button();
-        b.setGraphic(eye);
-        b.getStyleClass().add("vs-eye");
-        b.setTooltip(new Tooltip("Afficher / masquer le mot de passe"));
-        b.setOnAction(e -> {
-            password.setVisible(!password.isVisible());
-            eye.setIconLiteral(password.isVisible() ? "fth-eye" : "fth-eye-off");
+    /** Champ mot de passe avec bouton « Voir / Masquer » à droite. */
+    private Node passwordControl(String prompt) {
+        password.setPromptText(prompt);
+        passwordText.setPromptText(prompt);
+        password.getStyleClass().addAll("au-input", "au-input-pw");
+        passwordText.getStyleClass().addAll("au-input", "au-input-pw");
+        passwordText.textProperty().bindBidirectional(password.textProperty());
+        passwordText.setVisible(false);
+        passwordText.setManaged(false);
+
+        Button see = new Button("Voir");
+        see.getStyleClass().add("au-see");
+        see.setCursor(Cursor.HAND);
+        see.setFocusTraversable(false);
+        see.setOnAction(e -> {
+            boolean show = !passwordText.isVisible();
+            passwordText.setVisible(show);
+            passwordText.setManaged(show);
+            password.setVisible(!show);
+            password.setManaged(!show);
+            see.setText(show ? "Masquer" : "Voir");
         });
+
+        StackPane box = new StackPane(password, passwordText, see);
+        StackPane.setAlignment(see, Pos.CENTER_RIGHT);
+        StackPane.setMargin(see, new Insets(0, 12, 0, 0));
+        return box;
+    }
+
+    private Button submitButton(String text, Runnable action) {
+        Button b = button(text, action, "au-submit");
+        b.setMaxWidth(Double.MAX_VALUE);
+        lift(b, -1);
         return b;
     }
 
-    private Node roleToggle() {
-        ToggleButton learner = new ToggleButton("Apprenant");
-        learner.setGraphic(ico("fth-book-open", "vs-seg-icon"));
-        learner.setUserData("APPRENANT");
-        ToggleButton teacher = new ToggleButton("Enseignant");
-        teacher.setGraphic(ico("fth-users", "vs-seg-icon"));
-        teacher.setUserData("ENSEIGNANT");
-        for (ToggleButton t : new ToggleButton[]{learner, teacher}) {
-            t.setToggleGroup(roles);
-            t.getStyleClass().add("vs-seg");
-            t.setContentDisplay(ContentDisplay.LEFT);
-            t.setMaxWidth(Double.MAX_VALUE);
-            HBox.setHgrow(t, Priority.ALWAYS);
-        }
-        learner.setSelected(true);
-        // un des deux reste toujours sélectionné
-        roles.selectedToggleProperty().addListener((o, was, now) -> {
-            if (now == null && was != null) {
-                was.setSelected(true);
-            }
-        });
-        HBox box = new HBox(8, lbl("Je suis", "vs-muted"), learner, teacher);
-        box.setAlignment(Pos.CENTER_LEFT);
-        return box;
-    }
-
-    private Node socials() {
-        HBox row = new HBox(14);
-        row.setAlignment(Pos.CENTER);
-        String[] names = {"Google", "Facebook", "GitHub", "LinkedIn"};
-        for (String n : names) {
-            Button b = new Button();
-            b.getStyleClass().add("vs-social");
-            if (n.equals("Google")) {
-                b.setGraphic(lbl("G", "vs-social-g"));
-            } else {
-                b.setGraphic(ico("fth-" + n.toLowerCase(), "vs-social-icon"));
-            }
-            b.setTooltip(new Tooltip(n));
-            b.setOnAction(e -> show(n + " : connexion bientôt disponible."));
-            row.getChildren().add(b);
-        }
-        return row;
-    }
-
-    // ---------------------------------------------------------------- validation
+    /* ================================================================ validation */
 
     private void submit() {
+        hideBanner();
         String n = name.getText().trim();
         String mail = email.getText().trim();
         String pass = password.getText();
-        String error = null;
+
         if (register && n.isEmpty()) {
-            error = "Saisis ton nom complet.";
-        } else if (!mail.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) {
-            error = "Adresse e-mail invalide.";
-        } else if (register && pass.length() < 6) {
-            error = "Le mot de passe doit contenir au moins 6 caractères.";
-        } else if (!register && pass.isEmpty()) {
-            error = "Saisis ton mot de passe.";
-        } else if (register && !terms.isSelected()) {
-            error = "Accepte les conditions pour continuer.";
+            showBanner("Veuillez indiquer votre nom complet.", true);
+            return;
         }
-        if (error == null) {
-            Toggle t = roles.getSelectedToggle();
-            String role = register && t != null ? (String) t.getUserData() : null;
-            error = handler.submit(register ? n : null, mail, pass, role);
+        if (!mail.matches(EMAIL_REGEX)) {
+            showBanner("Veuillez saisir une adresse e-mail valide.", true);
+            return;
         }
-        show(error);
+        if (register && pass.length() < 6) {
+            showBanner("Le mot de passe doit contenir au moins 6 caract\u00e8res.", true);
+            return;
+        }
+        if (!register && pass.isEmpty()) {
+            showBanner("Veuillez saisir votre mot de passe.", true);
+            return;
+        }
+
+        String error = handler.submit(register ? n : null, mail, pass, register ? "APPRENANT" : null);
+        if (error != null && !error.isEmpty()) {
+            showBanner(error, true);
+        }
     }
 
-    private void show(String text) {
-        boolean visible = text != null && !text.isEmpty();
-        message.setText(visible ? text : "");
-        message.setVisible(visible);
-        message.setManaged(visible);
+    private void sendReset() {
+        String mail = forgotEmail.getText().trim();
+        if (!mail.matches(EMAIL_REGEX)) {
+            showBanner("Veuillez entrer l\u2019adresse e-mail de votre compte.", true);
+            return;
+        }
+        showBanner("Un lien de r\u00e9initialisation a \u00e9t\u00e9 envoy\u00e9 \u00e0 " + mail + ".", false);
+    }
+
+    private void showBanner(String text, boolean error) {
+        banner.setText(text);
+        banner.getStyleClass().removeAll("au-banner-error", "au-banner-ok");
+        banner.getStyleClass().add(error ? "au-banner-error" : "au-banner-ok");
+        banner.setVisible(true);
+        banner.setManaged(true);
+    }
+
+    private void hideBanner() {
+        banner.setVisible(false);
+        banner.setManaged(false);
+    }
+
+    /** Utilis\u00e9 par les tests pour v\u00e9rifier le mode sans ouvrir la sc\u00e8ne. */
+    boolean isRegisterMode() {
+        return register;
+    }
+
+    /* ================================================================ utilitaires */
+
+    private Node img(String file, ObservableValue<? extends Number> width, double aspect) {
+        DoubleBinding w = Bindings.createDoubleBinding(() -> Math.max(0, width.getValue().doubleValue()), width);
+        StackPane box = new StackPane();
+        box.getStyleClass().add("au-snake");
+        URL url = AuthPage.class.getResource(IMG + file);
+        if (url != null) {
+            ImageView iv = new ImageView(new Image(url.toExternalForm()));
+            iv.setPreserveRatio(true);
+            iv.setSmooth(true);
+            iv.fitWidthProperty().bind(w);
+            box.getChildren().add(iv);
+        } else {
+            box.getStyleClass().add("au-img-missing");
+            box.prefWidthProperty().bind(w);
+            box.prefHeightProperty().bind(w.multiply(aspect));
+            box.setMaxWidth(Region.USE_PREF_SIZE);
+            box.setMaxHeight(Region.USE_PREF_SIZE);
+            Label l = lbl(file, "au-img-missing-text");
+            l.setTextAlignment(TextAlignment.CENTER);
+            box.getChildren().add(l);
+        }
+        return box;
+    }
+
+    private static Label lbl(String text, String... css) {
+        Label l = new Label(text);
+        l.getStyleClass().addAll(css);
+        return l;
+    }
+
+    private static Button button(String text, Runnable action, String... css) {
+        Button b = new Button(text);
+        b.getStyleClass().addAll(css);
+        b.setCursor(Cursor.HAND);
+        b.setFocusTraversable(false);
+        b.setOnAction(e -> action.run());
+        return b;
+    }
+
+    private static void lift(Node n, double dy) {
+        TranslateTransition in = new TranslateTransition(Duration.millis(200), n);
+        in.setToY(dy);
+        in.setInterpolator(Interpolator.EASE_OUT);
+        TranslateTransition out = new TranslateTransition(Duration.millis(200), n);
+        out.setToY(0);
+        out.setInterpolator(Interpolator.EASE_OUT);
+        n.addEventHandler(MouseEvent.MOUSE_ENTERED, e -> {
+            out.stop();
+            in.playFromStart();
+        });
+        n.addEventHandler(MouseEvent.MOUSE_EXITED, e -> {
+            in.stop();
+            out.playFromStart();
+        });
     }
 }

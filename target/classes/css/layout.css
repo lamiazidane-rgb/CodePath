@@ -1,146 +1,724 @@
-/* ================= SIDEBAR ================= */
-.sidebar {
-    -fx-background-color: linear-gradient(to bottom, -pylo-sidebar-top, -pylo-sidebar-bottom);
-    -fx-padding: 22 12 16 12;
+/* =====================================================================
+   PYLO — DESIGN PROFESSIONNEL (Noir #20232C · Blanc #FFFFFF · Bords 5px)
+   Hover menu : Violet #8B3DFF · Actif : Jaune #FFD65A
+   ===================================================================== */
+.root {
+    -pylo-ink: #20232C;
+    -pylo-ink-2: #2B2F3B;
+    -pylo-ink-3: #363B49;
+    -pylo-white: #FFFFFF;
+
+    -pylo-primary: #8B3DFF;
+    -pylo-primary-dark: #7028D9;
+    -pylo-yellow: #FFD65A;
+    -pylo-yellow-soft: #FFF5D6;
+
+    -pylo-canvas: #F8F8FA;
+    -pylo-hover: #F2F3F6;
+    -pylo-border: #E4E6EC;
+    -pylo-border-strong: #D2D5DF;
+    -pylo-muted: #5F6472;
+    -pylo-subtle: #8B90A0;
+
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+    -fx-font-family: "Inter", "Segoe UI", "SF Pro Display", system-ui, sans-serif;
+    -fx-text-fill: -pylo-ink;
 }
 
+.label, .text-field {
+    -fx-font-smoothing-type: gray;
+}
 
-.sidebar-identity { -fx-padding: 4 0 0 8; }
+.app-root {
+    -fx-background-color: -pylo-canvas;
+}
 
-.sidebar-space {
-    -fx-text-fill: white;
-    -fx-font-size: 12px;
+.app-header {
+    -fx-background-color: -pylo-white;
+}
+
+/* =====================================================================
+   1. TOPBAR PRINCIPALE (#20232C)
+   ===================================================================== */
+.topbar {
+    -fx-background-color: -pylo-canvas;
+    -fx-padding: 0 24 0 24;
+    -fx-border-color: transparent transparent #15171E transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.topbar-divider {
+    -fx-min-width: 1;
+    -fx-pref-width: 1;
+    -fx-max-width: 1;
+    -fx-min-height: 26;
+    -fx-max-height: 26;
+    -fx-background-color: #353947;
+}
+
+/* Logo PYLO — grand et bien visible */
+.brand-box {
+    -fx-cursor: hand;
+    -fx-padding: 4 4 4 0;
+}
+
+/* Plaque blanche 5px pour un contraste maximal du logo sur fond noir.
+   Si ton logo_PYLO.png est déjà blanc/transparent, mets :
+   -fx-background-color: transparent; -fx-padding: 0; */
+.brand-logo-wrap {
+
+    -fx-background-radius: 20;
+    -fx-padding: 10 20 10 20;
+}
+
+.brand-mark {
+    -fx-min-width: 38;
+    -fx-min-height: 38;
+    -fx-pref-width: 38;
+    -fx-pref-height: 38;
+    -fx-background-color: -pylo-primary;
+    -fx-background-radius: 5;
+}
+
+.brand-mark-glyph {
+    -fx-text-fill: -pylo-white;
+    -fx-font-size: 19px;
     -fx-font-weight: bold;
 }
 
-.sidebar-subtitle {
-    -fx-text-fill: rgba(255, 255, 255, 0.9);
-    -fx-font-size: 11px;
+.brand-name {
+    -fx-text-fill: -pylo-white;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
 }
 
-.sidebar-item {
-    -fx-padding: 11 14;
-    -fx-background-radius: 10;
+/* Navigation horizontale */
+.top-nav-item {
+    -fx-background-color: transparent;
+    -fx-background-radius: 5;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-border-radius: 5;
+    -fx-border-width: 1;
+    -fx-padding: 8 13 8 13;
     -fx-cursor: hand;
 }
-.sidebar-item:hover { -fx-background-color: -pylo-primary-dark; }
-.sidebar-item:active { -fx-background-color: -pylo-accent;
--fx-color:-pylo-primary-dark;}
-.sidebar-item:focused { -fx-background-color: rgba(255, 255, 255, 0.14); }
 
-.sidebar-item-icon {
-    -fx-icon-color: white;
-    -fx-icon-size: 17px;
-}
-.sidebar-item-text {
-    -fx-text-fill: white;
-    -fx-font-size: 12px;
+.top-nav-item .top-nav-icon,
+.top-nav-item .top-nav-caret {
+    -fx-icon-size: 14px;
+    -fx-icon-color: #A6ACB9;
 }
 
-.sidebar-badge {
-    -fx-background-color: -pylo-accent;
-    -fx-background-radius: 8;
-    -fx-text-fill: #3B2A00;
+.top-nav-item .top-nav-caret {
+    -fx-icon-size: 12px;
+}
+
+.top-nav-item .top-nav-label {
+    -fx-text-fill: #E6E8EF;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+/* HOVER MENU = VIOLET (#8B3DFF) */
+.top-nav-item:hover,
+.top-nav-item.open {
+    -fx-background-color: -pylo-primary;
+    -fx-border-color: -pylo-primary;
+}
+
+.top-nav-item:hover .top-nav-icon,
+.top-nav-item:hover .top-nav-caret,
+.top-nav-item:hover .top-nav-label,
+.top-nav-item.open .top-nav-icon,
+.top-nav-item.open .top-nav-caret,
+.top-nav-item.open .top-nav-label {
+    -fx-icon-color: -pylo-white;
+    -fx-text-fill: -pylo-white;
+}
+
+/* ACTIF MENU = JAUNE (#FFD65A) + texte noir #20232C ultra lisible */
+.top-nav-item.active {
+    -fx-background-color: -pylo-yellow;
+    -fx-border-color: -pylo-yellow;
+}
+
+.top-nav-item.active .top-nav-icon,
+.top-nav-item.active .top-nav-caret,
+.top-nav-item.active .top-nav-label {
+    -fx-icon-color: -pylo-ink;
+    -fx-text-fill: -pylo-ink;
+    -fx-font-weight: bold;
+}
+
+/* Hover sur l'élément déjà actif : reste clair avec bordure violette */
+.top-nav-item.active:hover {
+    -fx-background-color: -pylo-yellow;
+    -fx-border-color: -pylo-primary;
+}
+
+.nav-badge {
+    -fx-background-color: -pylo-yellow;
+    -fx-text-fill: -pylo-ink;
     -fx-font-size: 10px;
     -fx-font-weight: bold;
-    -fx-padding: 1 7;
+    -fx-padding: 1 5 1 5;
+    -fx-background-radius: 5;
 }
 
-/* Carte de série */
-.streak-card {
-    -fx-background-color: #2A1458;
-    -fx-background-radius: 14;
-    -fx-padding: 14;
-}
-.streak-icon { -fx-icon-color: -pylo-accent; -fx-icon-size: 16px; }
-.streak-title { -fx-text-fill: white; -fx-font-size: 12px; -fx-font-weight: bold; }
-.streak-text { -fx-text-fill: rgba(255, 255, 255, 0.85); -fx-font-size: 10px; }
-
-.streak-bar { -fx-pref-height: 6; }
-.streak-bar > .track {
-    -fx-background-color: #EDE9F6;
-    -fx-background-insets: 0;
-    -fx-background-radius: 4;
-}
-.streak-bar > .bar {
-    -fx-background-color: -pylo-accent;
-    -fx-background-insets: 0;
-    -fx-background-radius: 4;
-    -fx-padding: 3;
+.top-nav-item.active .nav-badge {
+    -fx-background-color: -pylo-ink;
+    -fx-text-fill: -pylo-white;
 }
 
-/* ================= TOPBAR ================= */
-.topbar {
-    -fx-background-color: -pylo-surface;
-    -fx-border-color: transparent transparent -pylo-border transparent;
-    -fx-padding: 0 24 0 16;
+/* =====================================================================
+   MENUS DÉROULANTS (Teaching, Assessment, My Learning, Practice, Profil)
+   Hover : Violet #8B3DFF · Actif : Jaune #FFD65A · Bords 5px
+   ===================================================================== */
+.pylo-menu {
+    -fx-background-color: -pylo-white;
+    -fx-background-radius: 5;
+    -fx-border-color: -pylo-border-strong;
+    -fx-border-radius: 5;
+    -fx-border-width: 1;
+    -fx-padding: 6;
+    -fx-effect: dropshadow(gaussian, rgba(32, 35, 44, 0.16), 16, 0, 0, 6);
 }
 
-.icon-button {
-    -fx-background-color: transparent;
-    -fx-background-radius: 10;
+.nav-dropdown {
+    -fx-min-width: 245;
+}
+
+.pylo-menu .menu-item {
+    -fx-background-radius: 5;
+    -fx-padding: 8 12 8 10;
     -fx-cursor: hand;
-    -fx-padding: 8;
 }
-.icon-button:hover { -fx-background-color: #F3F0FB; }
-.icon-button .ikonli-font-icon { -fx-icon-color: -pylo-text; -fx-icon-size: 19px; }
 
-.search-box {
-    -fx-background-color: #F3F0FB;
-    -fx-background-radius: 15;
-    -fx-padding: 9 16;
-    -fx-max-height:25;
+.pylo-menu .menu-item .label {
+    -fx-text-fill: -pylo-ink;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
 }
-.search-icon { -fx-icon-color: -pylo-muted; -fx-icon-size: 15px; }
+
+.dropdown-item-icon {
+    -fx-icon-size: 15px;
+    -fx-icon-color: -pylo-ink;
+}
+
+.dropdown-item-title {
+    -fx-text-fill: -pylo-ink;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.dropdown-item-desc {
+    -fx-text-fill: -pylo-muted;
+    -fx-font-size: 11px;
+    -fx-font-weight: normal;
+}
+
+/* Sous-menu ACTIF = Jaune #FFD65A */
+.pylo-menu .menu-item.active {
+    -fx-background-color: -pylo-yellow;
+}
+
+.pylo-menu .menu-item.active .label,
+.pylo-menu .menu-item.active .dropdown-item-title,
+.pylo-menu .menu-item.active .dropdown-item-desc,
+.pylo-menu .menu-item.active .dropdown-item-icon {
+    -fx-text-fill: -pylo-ink;
+    -fx-icon-color: -pylo-ink;
+}
+
+/* Sous-menu HOVER = Violet #8B3DFF */
+.pylo-menu .menu-item:focused {
+    -fx-background-color: -pylo-primary;
+}
+
+.pylo-menu .menu-item:focused .label,
+.pylo-menu .menu-item:focused .dropdown-item-title,
+.pylo-menu .menu-item:focused .dropdown-item-icon,
+.pylo-menu .menu-item:focused .menu-check-icon {
+    -fx-text-fill: -pylo-white;
+    -fx-icon-color: -pylo-white;
+}
+
+.pylo-menu .menu-item:focused .dropdown-item-desc {
+    -fx-text-fill: #EBDDFF;
+}
+
+.menu-check-icon {
+    -fx-icon-size: 13px;
+    -fx-icon-color: -pylo-ink;
+}
+
+.menu-logout-icon {
+    -fx-icon-size: 13px;
+    -fx-icon-color: #C9354F;
+}
+
+.pylo-menu .menu-item-danger .label {
+    -fx-text-fill: #C9354F;
+    -fx-font-weight: bold;
+}
+
+.pylo-menu .menu-item-danger:focused {
+    -fx-background-color: #C9354F;
+}
+
+.pylo-menu .menu-item-danger:focused .label,
+.pylo-menu .menu-item-danger:focused .menu-logout-icon {
+    -fx-text-fill: -pylo-white;
+    -fx-icon-color: -pylo-white;
+}
+
+.pylo-menu .separator .line {
+    -fx-border-color: -pylo-border;
+    -fx-border-width: 1 0 0 0;
+}
+
+/* =====================================================================
+   RECHERCHE, NOTIFICATIONS, PROFIL (Topbar droite, bords 5px)
+   ===================================================================== */
+.search-box {
+    -fx-background-color: -pylo-ink-2;
+    -fx-background-radius: 5;
+    -fx-border-color: #3A3F4F;
+    -fx-border-radius: 5;
+    -fx-border-width: 1;
+    -fx-padding: 0 8 0 10;
+    -fx-min-height: 36;
+    -fx-pref-height: 36;
+    -fx-max-height: 36;
+}
+
+.search-box:hover {
+    -fx-border-color: -pylo-primary;
+}
+
+.search-box.focused {
+    -fx-background-color: -pylo-white;
+    -fx-border-color: -pylo-primary;
+}
+
+.search-icon {
+    -fx-icon-size: 13.5px;
+    -fx-icon-color: #939AA9;
+}
+
+.search-box.focused .search-icon {
+    -fx-icon-color: -pylo-primary;
+}
+
 .search-field {
     -fx-background-color: transparent;
     -fx-background-insets: 0;
     -fx-padding: 0;
-    -fx-focus-color: transparent;
-    -fx-faint-focus-color: transparent;
-    -fx-text-fill: -pylo-text;
-    -fx-prompt-text-fill: #8B84A6;
-    -fx-font-size: 12px;
+    -fx-text-fill: -pylo-white;
+    -fx-prompt-text-fill: #939AA9;
+    -fx-font-size: 12.5px;
 }
-.search-shortcut { -fx-text-fill: -pylo-muted; -fx-font-size: 10px; }
 
-.date-chip {
-
-    -fx-background-radius: 14;
-    -fx-max-height:25;
-    -fx-padding: 6 14;
+.search-box.focused .search-field {
+    -fx-text-fill: -pylo-ink;
+    -fx-prompt-text-fill: -pylo-subtle;
 }
-.date-dot { -fx-fill: -pylo-accent; }
-.date-text { -fx-text-fill: -pylo-text; -fx-font-size: 12px; }
 
-.bell-dot { -fx-fill: -pylo-accent; -fx-stroke: white; -fx-stroke-width: 1.5; }
+.search-clear-btn {
+    -fx-background-color: #3E4353;
+    -fx-background-radius: 5;
+    -fx-padding: 2;
+    -fx-min-width: 18;
+    -fx-min-height: 18;
+    -fx-cursor: hand;
+}
 
-.user-box { -fx-padding: 4 4 4 12; -fx-cursor: hand; }
-.avatar {
-    -fx-background-color: #EDE7FB;
-    -fx-background-radius: 50;
-    -fx-min-width: 38;
-    -fx-min-height: 38;
+.search-box.focused .search-clear-btn {
+    -fx-background-color: -pylo-hover;
+}
+
+.search-clear-icon {
+    -fx-icon-size: 11px;
+    -fx-icon-color: -pylo-white;
+}
+
+.search-box.focused .search-clear-icon {
+    -fx-icon-color: -pylo-ink;
+}
+
+.search-shortcut {
+    -fx-background-color: -pylo-ink;
+    -fx-text-fill: #A4AAB8;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-padding: 2 5 2 5;
+    -fx-background-radius: 5;
+    -fx-border-color: #3D4252;
+    -fx-border-radius: 5;
+}
+
+.search-box.focused .search-shortcut {
+    -fx-background-color: -pylo-hover;
+    -fx-text-fill: -pylo-muted;
+    -fx-border-color: -pylo-border;
+}
+
+/* Notifications */
+.icon-button {
+    -fx-background-color: -pylo-ink-2;
+    -fx-background-radius: 5;
+    -fx-background-insets: 0;
+    -fx-border-color: #3A3F4F;
+    -fx-border-radius: 5;
+    -fx-border-width: 1;
+    -fx-min-width: 36;
+    -fx-min-height: 36;
+    -fx-pref-width: 36;
+    -fx-pref-height: 36;
+    -fx-cursor: hand;
+}
+
+.icon-button .icon-button-glyph {
+    -fx-icon-size: 15px;
+    -fx-icon-color: #E6E8EF;
+}
+
+.icon-button:hover {
+    -fx-background-color: -pylo-primary;
+    -fx-border-color: -pylo-primary;
+}
+
+.icon-button:hover .icon-button-glyph {
+    -fx-icon-color: -pylo-white;
+}
+
+.icon-button.active {
+    -fx-background-color: -pylo-yellow;
+    -fx-border-color: -pylo-yellow;
+}
+
+.icon-button.active .icon-button-glyph {
+    -fx-icon-color: -pylo-ink;
+}
+
+.bell-badge {
+    -fx-background-color: -pylo-yellow;
+    -fx-text-fill: -pylo-ink;
+    -fx-font-size: 9.5px;
+    -fx-font-weight: bold;
+    -fx-min-width: 17;
+    -fx-min-height: 17;
     -fx-alignment: center;
-    -fx-text-fill: -pylo-primary-dark;
+    -fx-padding: 0 4 0 4;
+    -fx-background-radius: 5;
+    -fx-border-color: -pylo-ink;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 5;
+}
+
+/* Profil utilisateur (carré 5px) */
+.user-box {
+    -fx-background-color: transparent;
+    -fx-background-radius: 5;
+    -fx-border-color: transparent;
+    -fx-border-radius: 5;
+    -fx-border-width: 1;
+    -fx-padding: 4 9 4 5;
+    -fx-cursor: hand;
+}
+
+.user-box:hover {
+    -fx-background-color: -pylo-ink-2;
+    -fx-border-color: -pylo-primary;
+}
+
+.avatar {
+    -fx-min-width: 32;
+    -fx-min-height: 32;
+    -fx-pref-width: 32;
+    -fx-pref-height: 32;
+    -fx-background-color: -pylo-white;
+    -fx-background-radius: 5;
+    -fx-text-fill: -pylo-ink;
     -fx-font-size: 12px;
     -fx-font-weight: bold;
 }
-.user-name { -fx-text-fill: -pylo-text; -fx-font-size: 12px; -fx-font-weight: bold; }
-.user-role { -fx-text-fill: -pylo-muted; -fx-font-size: 10px; }
-.chevron { -fx-icon-color: -pylo-muted; -fx-icon-size: 15px; }
 
-/* ================= CONTENU ================= */
-.main-column { -fx-background-color: -pylo-bg; }
-
-.content-scroll {
-    -fx-background-color: transparent;
-    -fx-background: transparent;
-    -fx-padding: 0;
+.user-name {
+    -fx-text-fill: -pylo-white;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
 }
-.content-scroll > .viewport { -fx-background-color: transparent; }
-.content-host { -fx-background-color: transparent; }
 
-/* ================= FOOTER ================= */
-.footer { -fx-padding: 0 32; }
-.footer-text { -fx-text-fill: -pylo-muted; -fx-font-size: 10px; }
+.user-role {
+    -fx-text-fill: #A4AAB8;
+    -fx-font-size: 10.5px;
+}
+
+.chevron {
+    -fx-icon-size: 13px;
+    -fx-icon-color: #939AA9;
+}
+
+/* =====================================================================
+   2. DEUXIÈME BARRE HORIZONTALE (ContextBar — Blanc #FFFFFF)
+   Hover : Violet #8B3DFF · Actif : Jaune #FFD65A · Bords 5px
+   ===================================================================== */
+.context-bar {
+    -fx-background-color: -pylo-white;
+    -fx-padding: 0 24 0 24;
+    -fx-border-color: transparent transparent -pylo-border transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.context-space-tag {
+    -fx-background-color: -pylo-ink;
+    -fx-background-radius: 5;
+    -fx-text-fill: -pylo-white;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 4 9 4 9;
+    -fx-cursor: hand;
+}
+
+.context-space-tag:hover {
+    -fx-background-color: -pylo-primary;
+}
+
+.context-breadcrumb-sep {
+    -fx-text-fill: -pylo-border-strong;
+    -fx-font-size: 14px;
+}
+
+.context-page-title {
+    -fx-text-fill: -pylo-ink;
+    -fx-font-size: 13.5px;
+    -fx-font-weight: bold;
+}
+
+.context-page-badge {
+    -fx-background-color: -pylo-yellow-soft;
+    -fx-text-fill: -pylo-ink;
+    -fx-border-color: -pylo-yellow;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+    -fx-border-width: 1;
+    -fx-font-size: 10.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 2 7 2 7;
+}
+
+.context-divider {
+    -fx-min-width: 1;
+    -fx-pref-width: 1;
+    -fx-max-width: 1;
+    -fx-min-height: 20;
+    -fx-max-height: 20;
+    -fx-background-color: -pylo-border;
+}
+
+/* Onglets contextuels */
+.context-tab-btn {
+    -fx-background-color: transparent;
+    -fx-background-radius: 5;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-border-radius: 5;
+    -fx-border-width: 1;
+    -fx-padding: 6 12 6 12;
+    -fx-cursor: hand;
+}
+
+.context-tab-btn .context-tab-icon {
+    -fx-icon-size: 13.5px;
+    -fx-icon-color: -pylo-muted;
+}
+
+.context-tab-btn .context-tab-label {
+    -fx-text-fill: -pylo-muted;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+}
+
+/* Hover onglet contextuel = Violet #8B3DFF */
+.context-tab-btn:hover {
+    -fx-background-color: -pylo-primary;
+    -fx-border-color: -pylo-primary;
+}
+
+.context-tab-btn:hover .context-tab-icon,
+.context-tab-btn:hover .context-tab-label {
+    -fx-icon-color: -pylo-white;
+    -fx-text-fill: -pylo-white;
+}
+
+/* Actif onglet contextuel = Jaune #FFD65A */
+.context-tab-btn.active {
+    -fx-background-color: -pylo-yellow;
+    -fx-border-color: -pylo-yellow;
+}
+
+.context-tab-btn.active .context-tab-icon,
+.context-tab-btn.active .context-tab-label {
+    -fx-icon-color: -pylo-ink;
+    -fx-text-fill: -pylo-ink;
+}
+
+.context-tab-btn.active:hover {
+    -fx-background-color: -pylo-yellow;
+    -fx-border-color: -pylo-primary;
+}
+
+.context-tab-badge {
+    -fx-background-color: -pylo-ink;
+    -fx-text-fill: -pylo-white;
+    -fx-background-radius: 5;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-padding: 1 5 1 5;
+}
+
+/* Date (rectangle 5px) */
+.date-chip {
+    -fx-background-color: -pylo-white;
+    -fx-background-radius: 5;
+    -fx-border-color: -pylo-border;
+    -fx-border-radius: 5;
+    -fx-border-width: 1;
+    -fx-padding: 4 10 4 9;
+}
+
+.date-icon {
+    -fx-icon-size: 12px;
+    -fx-icon-color: -pylo-muted;
+}
+
+.date-text {
+    -fx-text-fill: -pylo-ink;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+}
+
+/* =====================================================================
+   BOUTONS RÉUTILISABLES (bords 5px)
+   ===================================================================== */
+.btn-primary {
+    -fx-background-color: -pylo-primary;
+    -fx-text-fill: -pylo-white;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 6 13 6 13;
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+    -fx-cursor: hand;
+}
+
+.btn-primary:hover {
+    -fx-background-color: -pylo-primary-dark;
+}
+
+.btn-dark {
+    -fx-background-color: -pylo-ink;
+    -fx-text-fill: -pylo-white;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 6 13 6 13;
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+    -fx-cursor: hand;
+}
+
+.btn-dark:hover {
+    -fx-background-color: -pylo-primary;
+}
+
+.btn-secondary {
+    -fx-background-color: -pylo-white;
+    -fx-text-fill: -pylo-ink;
+    -fx-border-color: -pylo-border-strong;
+    -fx-border-width: 1;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 5 12 5 12;
+    -fx-cursor: hand;
+}
+
+.btn-secondary:hover {
+    -fx-border-color: -pylo-primary;
+    -fx-text-fill: -pylo-primary;
+}
+
+/* =====================================================================
+   3. ZONE CENTRALE & FOOTER FIXE (#FFFFFF)
+   ===================================================================== */
+.content-scroll {
+    -fx-background-color: -pylo-canvas;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+    -fx-border-color: transparent;
+}
+
+.content-scroll > .viewport {
+    -fx-background-color: -pylo-canvas;
+}
+
+.content-host {
+    -fx-background-color: -pylo-canvas;
+    -fx-padding: 24 28 24 28;
+}
+
+.content-scroll .scroll-bar:vertical {
+    -fx-background-color: transparent;
+    -fx-pref-width: 9;
+    -fx-padding: 4 2 4 2;
+}
+
+.content-scroll .scroll-bar:vertical .thumb {
+    -fx-background-color: -pylo-border-strong;
+    -fx-background-radius: 5;
+}
+
+.content-scroll .scroll-bar:vertical .thumb:hover {
+    -fx-background-color: -pylo-muted;
+}
+
+.content-scroll .scroll-bar .increment-button,
+.content-scroll .scroll-bar .decrement-button {
+    -fx-padding: 0;
+    -fx-pref-height: 0;
+    -fx-pref-width: 0;
+}
+
+.app-footer {
+    -fx-background-color: -pylo-white;
+    -fx-padding: 0 24 0 24;
+    -fx-border-color: -pylo-border transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.footer-brand {
+    -fx-text-fill: -pylo-ink;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+}
+
+.footer-muted {
+    -fx-text-fill: -pylo-subtle;
+    -fx-font-size: 11px;
+}
+
+.footer-version {
+    -fx-background-color: -pylo-hover;
+    -fx-text-fill: -pylo-ink;
+    -fx-border-color: -pylo-border;
+    -fx-border-width: 1;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-padding: 1 6 1 6;
+}

@@ -52,6 +52,11 @@ public class Utilisateur {
         this.mdp = mdp;
     }
 
+    /** Vérifie un mot de passe sans l'exposer (utile à l'authentification). */
+    public boolean verifierMotDePasse(String candidat) {
+        return candidat != null && mdp.equals(candidat);
+    }
+
     @Override
     public boolean equals(Object o) {
         return this == o || (o instanceof Utilisateur u && u.idUtilisateur == idUtilisateur);

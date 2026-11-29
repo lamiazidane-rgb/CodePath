@@ -2,6 +2,8 @@ package com.pylo.service;
 
 import com.pylo.domain.user.Utilisateur;
 import com.pylo.navigation.Role;
+
+import java.util.Objects;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleIntegerProperty;
@@ -30,8 +32,18 @@ public final class SessionService {
 
     public IntegerProperty unreadNotificationsProperty() { return unreadNotifications; }
 
-    /** Simule la connexion avec un autre rôle, sans persistance. */
+    /** Connecte un utilisateur précis (conservé pour les redirections par rôle). */
+    public void signIn(Utilisateur user) {
+        currentUser.set(Objects.requireNonNull(user, "L'utilisateur connecté est obligatoire."));
+    }
+
+    /** Déconnecte l'utilisateur courant et retourne à l'écran visiteur. */
+    public void signOut() {
+        currentUser.set(null);
+    }
+
+    /** Simule la connexion avec un autre rôle, sans persistance (menu de test de la topbar). */
     public void switchRole(Role role) {
-        currentUser.set(userService.findByRole(role));
+        signIn(userService.findByRole(role));
     }
 }

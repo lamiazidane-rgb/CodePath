@@ -30,7 +30,7 @@ public final class DashboardState {
     private final LearnerDashboardService service;
     private final ObservableList<LevelProgress> levels = FXCollections.observableArrayList();
     private final ObservableList<ActivityItem> activities = FXCollections.observableArrayList();
-    private final ObservableList<Badge> badges = FXCollections.observableArrayList();
+
     private final ObjectProperty<Period> period = new SimpleObjectProperty<>(Period.WEEK);
     private final ObjectProperty<PeriodStats> stats = new SimpleObjectProperty<>();
     private final StringProperty currentCourse = new SimpleStringProperty();
@@ -46,7 +46,7 @@ public final class DashboardState {
 
     public ObservableList<LevelProgress> getLevels() { return levels; }
     public ObservableList<ActivityItem> getActivities() { return activities; }
-    public ObservableList<Badge> getBadges() { return badges; }
+
     public ObjectProperty<Period> periodProperty() { return period; }
     public ObjectProperty<PeriodStats> statsProperty() { return stats; }
     public StringProperty currentCourseProperty() { return currentCourse; }
@@ -73,7 +73,7 @@ public final class DashboardState {
     public void reload() {
         levels.setAll(service.getLevels());
         activities.setAll(service.getRecentActivities());
-        badges.setAll(service.getBadges());
+
         currentCourse.set(service.getCurrentCourse());
         stats.set(service.getStats(period.get()));
     }
@@ -104,7 +104,7 @@ public final class DashboardState {
                 updated.set(index + 1, withState(updated.get(index + 1), LevelStatus.IN_PROGRESS, 0));
             }
             addActivity("Niveau « " + level.name() + " » validé", ActivityType.TEST);
-            badges.add(new Badge("Niveau " + level.name(), "fth-award"));
+
         } else {
             updated.set(index, withState(level, LevelStatus.IN_PROGRESS, newPercent));
             addActivity("Exercice réussi · " + level.name(), ActivityType.EXERCISE);
