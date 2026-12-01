@@ -106,9 +106,7 @@ public class ContextBar extends HBox {
         );
 
         customTabProviders.put(Route.DASHBOARD, () -> List.of(
-                new ContextTab("overview", "Overview", "fth-grid", null),
-                new ContextTab("activity", "Activity", "fth-activity", null),
-                new ContextTab("upcoming", "Upcoming", "fth-clock", null)
+                new ContextTab("overview", "Overview", "fth-grid", null)
         ));
 
         startClock();

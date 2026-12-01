@@ -61,6 +61,6 @@ public class TestView extends TeacherPage {
                     : "Tous vos niveaux ont déjà un test : un niveau n'en possède qu'un seul.", true);
             return;
         }
-        showView(new TestFormView(test, levels, this::showList, text -> showList(text, false)));
+        showModal(new TestFormView(test, levels, this::showList, text -> showList(text, false)));
     }
 }

@@ -1,6 +1,7 @@
 package com.pylo.navigation;
 
 import com.pylo.view.pages.learner.LearnerDashboardPage;
+import com.pylo.view.pages.admin.AdminDashboardPage;
 import com.pylo.view.pages.teacher.cours.CoursView;
 import com.pylo.view.pages.teacher.dashboard.DashboardView;
 import com.pylo.view.pages.teacher.exercice.ExerciceView;
@@ -37,7 +38,7 @@ public final class PageRegistry {
         register(Role.TEACHER, Route.TESTS_MANAGEMENT, TestView::new);
 
         // ======== ADMINISTRATEUR ========
-        // register(Role.ADMIN, Route.USERS_MANAGEMENT, UsersManagementPage::new);
+        register(Role.ADMIN, Route.DASHBOARD, AdminDashboardPage::new);
     }
 
     private PageRegistry() {}

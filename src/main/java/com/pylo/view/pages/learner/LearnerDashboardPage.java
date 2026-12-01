@@ -52,7 +52,7 @@ import java.util.List;
 public class LearnerDashboardPage extends VBox {
 
     private static final int MAX_ACTIVITIES = 3;
-    private static final int MAX_BADGES = 4;
+
 
     private final DashboardState state = DashboardState.getInstance();
     private final NavigationService navigation = NavigationService.getInstance();
@@ -71,8 +71,7 @@ public class LearnerDashboardPage extends VBox {
 
     private final HBox levelsBox = new HBox(16);
     private final VBox activitiesBox = new VBox(14);
-    private final HBox badgesBox = new HBox(18);
-    private final Label badgesSubtitle = new Label();
+
 
     // Valeur affichée par l'anneau et le pourcentage (animée)
     private final DoubleProperty shownPercent = new SimpleDoubleProperty(0);
@@ -82,7 +81,7 @@ public class LearnerDashboardPage extends VBox {
     // Écouteurs conservés pour pouvoir les retirer quand on quitte la page
     private final ListChangeListener<LevelProgress> levelsListener = c -> onLevelsChanged();
     private final ListChangeListener<ActivityItem> activitiesListener = c -> renderActivities();
-    private final ListChangeListener<Badge> badgesListener = c -> renderBadges();
+
     private final ChangeListener<PeriodStats> statsListener = (obs, oldStats, newStats) -> showStats(newStats);
     private final ChangeListener<Period> periodListener =
             (obs, oldPeriod, newPeriod) -> periodButton.setText(newPeriod.getLabel());
@@ -96,7 +95,7 @@ public class LearnerDashboardPage extends VBox {
         }
         getStylesheets().add(stylesheet.toExternalForm());
 
-        getChildren().addAll(buildTopRow(), buildLevelsSection(), buildBottomRow());
+
 
         initData();
     }
@@ -215,37 +214,7 @@ public class LearnerDashboardPage extends VBox {
         return new VBox(14, header, levelsBox);
     }
 
-    /** Activité récente + réussites. */
-    private HBox buildBottomRow() {
-        // Activité récente
-        Label activityTitle = new Label("Votre activité récente");
-        activityTitle.getStyleClass().add("card-heading");
-        Label activitySubtitle = new Label("Chaque étape compte.");
-        activitySubtitle.getStyleClass().add("card-text");
-        VBox.setMargin(activitiesBox, new Insets(10, 0, 0, 0));
 
-        VBox activityCard = new VBox(6, activityTitle, activitySubtitle, activitiesBox);
-        activityCard.getStyleClass().add("card");
-        activityCard.setPrefWidth(520);
-        HBox.setHgrow(activityCard, Priority.ALWAYS);
-
-        // Réussites
-        Label badgesTitle = new Label("Vos réussites");
-        badgesTitle.getStyleClass().add("card-heading");
-        badgesSubtitle.getStyleClass().add("card-text");
-        badgesSubtitle.setWrapText(true);
-        badgesBox.setAlignment(Pos.CENTER);
-        VBox.setMargin(badgesBox, new Insets(12, 0, 12, 0));
-
-        VBox badgesCard = new VBox(6, badgesTitle, badgesSubtitle, badgesBox,
-                link("Découvrir mes objectifs →", () -> navigation.navigateTo(Route.MY_BADGES)));
-        badgesCard.getStyleClass().add("card");
-        badgesCard.setMinWidth(300);
-        badgesCard.setPrefWidth(340);
-        badgesCard.setMaxWidth(400);
-
-        return new HBox(16, activityCard, badgesCard);
-    }
 
     /* =====================================================================
      *  DONNÉES ET DYNAMISME
@@ -272,11 +241,11 @@ public class LearnerDashboardPage extends VBox {
 
         onLevelsChanged();
         renderActivities();
-        renderBadges();
+
 
         state.getLevels().addListener(levelsListener);
         state.getActivities().addListener(activitiesListener);
-        state.getBadges().addListener(badgesListener);
+
         state.statsProperty().addListener(statsListener);
         state.periodProperty().addListener(periodListener);
 
@@ -291,7 +260,7 @@ public class LearnerDashboardPage extends VBox {
     private void dispose() {
         state.getLevels().removeListener(levelsListener);
         state.getActivities().removeListener(activitiesListener);
-        state.getBadges().removeListener(badgesListener);
+
         state.statsProperty().removeListener(statsListener);
         state.periodProperty().removeListener(periodListener);
         heroMessage.textProperty().unbind();
@@ -360,17 +329,6 @@ public class LearnerDashboardPage extends VBox {
                 .forEach(item -> activitiesBox.getChildren().add(buildActivityRow(item)));
     }
 
-    private void renderBadges() {
-        List<Badge> all = state.getBadges();
-        int count = all.size();
-        badgesSubtitle.setText(count == 0
-                ? "Aucun badge pour le moment · la suite vous attend."
-                : count + (count == 1 ? " badge obtenu" : " badges obtenus") + " · la suite vous attend.");
-
-        badgesBox.getChildren().clear();
-        all.stream().skip(Math.max(0, count - MAX_BADGES))
-                .forEach(badge -> badgesBox.getChildren().add(buildBadge(badge)));
-    }
 
     private void loadOwl() {
         URL url = getClass().getResource("/images/hibou.png");   // optionnel
@@ -479,13 +437,6 @@ public class LearnerDashboardPage extends VBox {
         return row;
     }
 
-    private VBox buildBadge(Badge badge) {
-        Label name = new Label(badge.name());
-        name.getStyleClass().add("badge-name");
-        VBox box = new VBox(8, iconBox(badge.icon(), "badge-box"), name);
-        box.setAlignment(Pos.CENTER);
-        return box;
-    }
 
     private StackPane iconBox(String literal, String styleClass) {
         FontIcon icon = new FontIcon(literal);

@@ -7,6 +7,7 @@ import javafx.beans.property.ReadOnlyObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.scene.Node;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.Region;
 
 import java.util.function.Supplier;
 
@@ -35,22 +36,35 @@ public final class NavigationService {
     public Route getCurrentRoute() { return currentRoute.get(); }
 
     public void navigateTo(Route route) {
+        navigateTo(route, null);
+    }
+
+    /** Navigue vers une route avec une fabrique de page contextualisée. */
+    public void navigateTo(Route route, Supplier<? extends Node> pageFactory) {
         if (contentHost == null) {
             throw new IllegalStateException("La zone centrale n'est pas initialisée.");
         }
         Role role = roleOf(SessionService.getInstance().getCurrentUser());
         // On recharge si la route OU le rôle a changé
-        if (route == currentRoute.get() && role == currentRole) {
+        if (pageFactory == null && route == currentRoute.get() && role == currentRole) {
             return;
         }
-        contentHost.getChildren().setAll(createPage(route, role));
+        Node page = createPage(route, role, pageFactory);
+        if (page instanceof Region region) {
+            region.setMaxWidth(Double.MAX_VALUE);
+            region.setMaxHeight(Double.MAX_VALUE);
+        }
+        contentHost.getChildren().setAll(page);
         currentRole = role;
         currentRoute.set(route);
     }
 
-    private Node createPage(Route route, Role role) {
+    private Node createPage(Route route, Role role, Supplier<? extends Node> pageFactory) {
         Supplier<? extends Node> factory = PageRegistry.find(route, role);
-        return factory != null ? factory.get() : new PlaceholderPage(route.getTitle());
+        if (factory == null) {
+            return new PlaceholderPage(route.getTitle());
+        }
+        return pageFactory != null ? pageFactory.get() : factory.get();
     }
 
     private Role roleOf(com.pylo.domain.user.Utilisateur user) {

@@ -40,6 +40,7 @@ public class MainLayout extends BorderPane {
         header.getStyleClass().add("app-header");
 
         contentHost.getStyleClass().add("content-host");
+        contentHost.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
         ScrollPane scroll = new ScrollPane(contentHost);
         scroll.setFitToWidth(true);
         scroll.setFitToHeight(true);

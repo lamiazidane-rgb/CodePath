@@ -1,553 +1,436 @@
 package com.pylo.view.pages.teacher.niveau;
 
-import com.pylo.domain.assessment.Test;
-import com.pylo.domain.learning.Cours;
 import com.pylo.domain.learning.Niveau;
-import com.pylo.domain.user.Enseignant;
 import com.pylo.service.CatalogueService;
 import com.pylo.view.pages.teacher.common.NiveauStatus;
 import com.pylo.view.pages.teacher.common.TeacherUi;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
-import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Cursor;
 import javafx.scene.Node;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
-import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
-import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TextInputControl;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
-import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
-import org.kordamp.ikonli.javafx.FontIcon;
 
 import java.net.URL;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.function.Consumer;
 
 /**
- * Formulaire création / modification d'un niveau — layout maquette
- * (colonne principale + panneau latéral + barre d'actions).
+ * Formulaire centré création / modification d'un niveau — fidèle à la modale PYLO du prototype
+ * (hover jaune #FFD65A sur les boutons + calendrier DatePicker stylisé PYLO).
+ *
+ * Affiché seul, centré, dans {@code NiveauView.FormDialog} (fenêtre modale transparente).
  */
 class NiveauFormView extends VBox {
 
-    private static final int DEFAULT_DURATION_DAYS = 7;
+    private static final int DEFAULT_DURATION = 7;
     private static final int DEFAULT_THRESHOLD = 70;
-    private static final DateTimeFormatter LAST_EDIT =
-            DateTimeFormatter.ofPattern("dd/MM/yyyy 'à' HH:mm", Locale.FRENCH);
+    private static final String STATUS_DRAFT = "Brouillon — En préparation";
+    private static final String STATUS_PUBLISHED = "Publié — Visible par les apprenants";
 
     private final CatalogueService service = CatalogueService.getInstance();
     private final Niveau level;
     private final Runnable onClose;
     private final Consumer<String> onSaved;
-    private final Label error = TeacherUi.messageLabel();
+    private final String cssUrl;
 
-    private final TextField name = new TextField();
-    private final TextField subtitle = new TextField();
-    private final TextArea description = new TextArea();
-    private final Spinner<Integer> order;
-    private final Spinner<Integer> duration;
-    private final Spinner<Integer> threshold;
-    private final Spinner<Integer> attempts;
-    private final DatePicker startDate;
-    private final DatePicker endDate;
-    private final ComboBox<String> language = new ComboBox<>();
-    private final ComboBox<String> status = new ComboBox<>();
-    private final ComboBox<String> owner = new ComboBox<>();
-    private final ComboBox<Niveau> previousLevel = new ComboBox<>();
-    private final ComboBox<String> validationTest = new ComboBox<>();
-    private final CheckBox showInPath = new CheckBox("Afficher dans le parcours");
-    private final CheckBox requirePrevious = new CheckBox("Niveau précédent obligatoire");
-    private final CheckBox requireTest = new CheckBox("Test de validation obligatoire");
+    /* Mise en page responsive : deux colonnes → une colonne */
+    private final List<Runnable> responsive = new ArrayList<>();
+    private boolean narrow;
 
-    private final ObservableList<String> objectives = FXCollections.observableArrayList();
-    private final VBox objectivesBox = new VBox(8);
-    private final VBox coursesBox = new VBox(0);
+    private final Label errorBanner = new Label();
+    private final TextField codeField = new TextField();
+    private final Spinner<Integer> orderSpinner;
+    private final TextArea descriptionArea = new TextArea();
+    private final DatePicker planDatePicker;
+    private final DatePicker valDatePicker;
+    private final ComboBox<String> statusCombo = new ComboBox<>();
 
     NiveauFormView(Niveau level, int nextOrder, Runnable onClose, Consumer<String> onSaved) {
+        this(level, nextOrder, onClose, onSaved, null);
+    }
+
+    NiveauFormView(Niveau level, int nextOrder, Runnable onClose, Consumer<String> onSaved, Runnable ignored) {
         super(0);
         this.level = level;
         this.onClose = onClose;
         this.onSaved = onSaved;
-        getStyleClass().addAll("page", "t-page", "le-root");
 
-        URL css = getClass().getResource("/css/pages/teacher-level-edit.css");
-        if (css != null) {
-            getStylesheets().add(css.toExternalForm());
+        URL css = getClass().getResource(NiveauView.CSS_PATH);
+        this.cssUrl = css == null ? null : css.toExternalForm();
+
+        /* Racine transparente : uniquement les variables de charte (lv-vars), aucun fond de page */
+        getStyleClass().add("lv-vars");
+        setStyle("-fx-background-color: transparent;");
+        setAlignment(Pos.TOP_CENTER);
+        setFillWidth(true);
+        setMaxWidth(580);
+        if (cssUrl != null) {
+            getStylesheets().add(cssUrl);
         }
 
-        LocalDate today = LocalDate.now();
-        order = TeacherUi.spinner(1, 99, level == null ? Math.max(1, nextOrder) : level.getOrdre());
-        duration = TeacherUi.spinner(1, 365, level == null ? DEFAULT_DURATION_DAYS : level.getDuree());
-        threshold = TeacherUi.spinner(1, 100,
-                level == null ? DEFAULT_THRESHOLD : (int) Math.round(level.getSeuilReussite()));
-        attempts = TeacherUi.spinner(1, 10, 3);
-        startDate = new DatePicker(level == null ? today : level.getDateDebut());
-        endDate = new DatePicker(level == null ? today.plusDays(DEFAULT_DURATION_DAYS) : level.getDateFin());
+        int initOrder = level == null ? Math.max(1, nextOrder) : Math.max(1, level.getOrdre());
+        LocalDate initPlan = level == null || level.getDateDebut() == null ? LocalDate.now() : level.getDateDebut();
+        LocalDate initVal = level == null ? null : level.getDateFin();
+
+        orderSpinner = TeacherUi.spinner(1, 99, initOrder);
+        planDatePicker = new DatePicker(initPlan);
+        valDatePicker = new DatePicker(initVal);
 
         configureFields();
-        loadExistingValues();
-        refreshObjectives();
-        refreshCourses();
+        loadValues();
+        wireClearErrorListeners();
 
-        HBox body = new HBox(20, buildMainColumn(), buildSideColumn());
-        HBox.setHgrow(body.getChildren().get(0), Priority.ALWAYS);
-        VBox.setVgrow(body, Priority.ALWAYS);
-
-        getChildren().addAll(buildBreadcrumb(), buildHeader(), error, body, buildActionBar());
-        VBox.setMargin(error, new Insets(8, 0, 0, 0));
-        VBox.setMargin(body, new Insets(16, 0, 0, 0));
+        VBox modalCard = buildModalCard();
+        modalCard.setMaxWidth(580);
+        modalCard.setMinWidth(0);
+        getChildren().add(modalCard);
     }
 
-    /* ===================== HEADER ===================== */
+    /* ===================== CARTE FORMULAIRE CENTRÉE ===================== */
 
-    private HBox buildBreadcrumb() {
-        Label crumb = new Label("Espace enseignant  /  Niveaux  /  "
-                + (level == null ? "Nouveau niveau" : "Modifier le niveau " + level.getNom()));
-        crumb.getStyleClass().add("le-breadcrumb");
-        HBox box = new HBox(crumb);
-        box.setAlignment(Pos.CENTER_LEFT);
-        return box;
-    }
-
-    private HBox buildHeader() {
-        String titleText = level == null
-                ? "Ajouter un niveau"
-                : "Modifier le niveau " + level.getNom();
-        Label title = new Label(titleText);
-        title.getStyleClass().add("le-title");
-
-        Label sub = new Label(level == null
-                ? "Créez un niveau du parcours : identité, objectifs, publication et validation."
-                : "Mettez à jour l’identité, les objectifs et les règles de validation de ce niveau.");
-        sub.getStyleClass().add("le-subtitle");
+    private VBox buildModalCard() {
+        Label kicker = lbl(level == null ? "NOUVEAU NIVEAU" : "MODIFICATION DU NIVEAU", "lv-modal-kicker");
+        Label title = lbl(level == null ? "Créer un niveau" : "Modifier — " + safeName(), "lv-modal-title");
+        Label sub = lbl("Renseignez les informations essentielles de ce palier.", "lv-modal-sub");
         sub.setWrapText(true);
 
-        VBox copy = new VBox(4, title, sub);
-        HBox.setHgrow(copy, Priority.ALWAYS);
+        VBox titleCopy = new VBox(3, kicker, title, sub);
+        HBox.setHgrow(titleCopy, Priority.ALWAYS);
 
-        Button preview = TeacherUi.secondaryButton("Aperçu du niveau", "fth-eye", () -> { });
-        preview.setDisable(level == null);
+        Button closeBtn = new Button("✕");
+        closeBtn.getStyleClass().add("lv-close-btn");
+        closeBtn.setOnAction(e -> onClose.run());
 
-        HBox header = new HBox(16, copy, preview);
-        header.setAlignment(Pos.CENTER_LEFT);
-        VBox.setMargin(header, new Insets(10, 0, 0, 0));
-        return header;
-    }
+        HBox header = new HBox(12, titleCopy, closeBtn);
+        header.setAlignment(Pos.TOP_LEFT);
+        header.getStyleClass().add("lv-modal-head");
 
-    /* ===================== COLONNE GAUCHE ===================== */
+        errorBanner.getStyleClass().add("lv-error-banner");
+        errorBanner.setWrapText(true);
+        errorBanner.setMaxWidth(Double.MAX_VALUE);
+        errorBanner.setVisible(false);
+        errorBanner.setManaged(false);
 
-    private VBox buildMainColumn() {
-        VBox col = new VBox(18, buildIdentityCard(), buildObjectivesCard(), buildContentCard());
-        HBox.setHgrow(col, Priority.ALWAYS);
-        return col;
-    }
+        GridPane row1 = twoCols(
+                field("Code du niveau", true, null, codeField),
+                field("Ordre du niveau", true, null, orderSpinner));
 
-    private VBox buildIdentityCard() {
-        HBox top = cardHeader("fth-bookmark", "Identité du niveau",
-                "Nom, ordre, présentation et durée estimée.");
+        VBox row2 = field("Description", true, null, descriptionArea);
 
-        HBox row1 = TeacherUi.row(
-                TeacherUi.field("Nom du niveau *", name),
-                TeacherUi.field("Ordre du parcours", order)
-        );
-        VBox subField = TeacherUi.field("Sous-titre", subtitle);
-        VBox descField = TeacherUi.field("Présentation", description);
+        GridPane row3 = twoCols(
+                field("Date de planification", true, "Début", planDatePicker),
+                field("Date de validation prévue", false, "Cible", valDatePicker));
 
-        HBox row2 = TeacherUi.row(
-                TeacherUi.field("Durée estimée (jours)", duration),
-                TeacherUi.field("Langage enseigné", language)
-        );
-        HBox dates = TeacherUi.row(
-                TeacherUi.field("Date de début", startDate),
-                TeacherUi.field("Date de fin", endDate)
-        );
+        VBox row4 = field("Statut de publication", false, null, statusCombo);
 
-        return card(top, row1, subField, descField, row2, dates);
-    }
+        VBox fields = new VBox(14, row1, row2, row3, row4);
 
-    private VBox buildObjectivesCard() {
-        Button add = new Button("+ Ajouter");
-        add.getStyleClass().add("le-add-button");
-        add.setCursor(Cursor.HAND);
-        add.setOnAction(e -> {
-            objectives.add("Nouvel objectif pédagogique");
-            refreshObjectives();
+        Button cancelBtn = actionBtn("Annuler", "btn-secondary", onClose);
+        Button saveBtn = actionBtn("Enregistrer le niveau", "btn-primary", this::save);
+
+        HBox footer = new HBox(10, cancelBtn, saveBtn);
+        footer.setAlignment(Pos.CENTER_RIGHT);
+        footer.getStyleClass().add("lv-modal-footer");
+
+        VBox card = new VBox(18, header, errorBanner, fields, footer);
+        card.getStyleClass().add("lv-modal-card");
+        card.setFillWidth(true);
+
+        /* Responsive : une seule colonne quand la carte est étroite */
+        card.widthProperty().addListener((o, a, w) -> {
+            boolean n = w.doubleValue() > 0 && w.doubleValue() < 500;
+            if (n != narrow) {
+                narrow = n;
+                responsive.forEach(Runnable::run);
+            }
         });
-
-        HBox top = cardHeader("fth-target", "Objectifs pédagogiques",
-                "Ce que l’apprenant saura faire à la fin du niveau.");
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-        top.getChildren().addAll(spacer, add);
-
-        return card(top, objectivesBox);
-    }
-
-    private void refreshObjectives() {
-        objectivesBox.getChildren().clear();
-        if (objectives.isEmpty()) {
-            Label empty = new Label("Aucun objectif pour le moment. Cliquez sur « + Ajouter ».");
-            empty.getStyleClass().add("le-hint");
-            empty.setWrapText(true);
-            objectivesBox.getChildren().add(empty);
-            return;
-        }
-        for (int i = 0; i < objectives.size(); i++) {
-            final int index = i;
-            FontIcon drag = new FontIcon("fth-more-vertical");
-            drag.getStyleClass().add("le-drag-icon");
-
-            TextField field = new TextField(objectives.get(i));
-            field.getStyleClass().add("t-input");
-            field.textProperty().addListener((o, a, b) -> objectives.set(index, b == null ? "" : b));
-            HBox.setHgrow(field, Priority.ALWAYS);
-
-            Button remove = TeacherUi.iconButton("fth-x", "Supprimer", true, () -> {
-                objectives.remove(index);
-                refreshObjectives();
-            });
-
-            HBox row = new HBox(10, drag, field, remove);
-            row.setAlignment(Pos.CENTER_LEFT);
-            row.getStyleClass().add("le-objective-row");
-            objectivesBox.getChildren().add(row);
-        }
-    }
-
-    private VBox buildContentCard() {
-        HBox top = cardHeader("fth-book-open", "Contenu associé",
-                "Cours rattachés à ce niveau (lecture seule ici).");
-
-        Hyperlink manage = new Hyperlink("Gérer les cours et leur ordre →");
-        manage.getStyleClass().add("le-manage-link");
-        manage.setOnAction(e -> onClose.run());
-
-        VBox card = card(top, coursesBox, manage);
         return card;
     }
 
-    private void refreshCourses() {
-        coursesBox.getChildren().clear();
-        if (level == null || level.getCours().isEmpty()) {
-            Label empty = new Label(level == null
-                    ? "Enregistrez d’abord le niveau pour y rattacher des cours."
-                    : "Aucun cours associé. Ajoutez-en depuis Gestion des cours.");
-            empty.getStyleClass().add("le-hint");
-            empty.setWrapText(true);
-            coursesBox.getChildren().add(empty);
-            return;
-        }
-        String[] tones = {"tone-violet", "tone-blue", "tone-orange", "tone-rose"};
-        int i = 0;
-        for (Cours cours : level.getCours()) {
-            coursesBox.getChildren().add(courseRow(cours, tones[i % tones.length]));
-            i++;
-        }
-    }
-
-    private HBox courseRow(Cours cours, String tone) {
-        StackPane thumb = new StackPane(icon("fth-code", "le-thumb-icon"));
-        thumb.getStyleClass().addAll("le-thumb", tone);
-
-        Label title = new Label(cours.getTitre());
-        title.getStyleClass().add("le-row-title");
-        Label meta = new Label("Ordre " + cours.getOrdre() + " · Cours du niveau");
-        meta.getStyleClass().add("le-row-sub");
-        VBox copy = new VBox(2, title, meta);
-        HBox.setHgrow(copy, Priority.ALWAYS);
-
-        Label badge = new Label("Publié");
-        badge.getStyleClass().addAll("le-chip", "le-chip-ok");
-
-        HBox row = new HBox(12, thumb, copy, badge);
-        row.setAlignment(Pos.CENTER_LEFT);
-        row.getStyleClass().add("le-content-row");
-        return row;
-    }
-
-    /* ===================== COLONNE DROITE ===================== */
-
-    private VBox buildSideColumn() {
-        VBox col = new VBox(16, buildPublicationCard(), buildPrereqCard(), buildWarning());
-        col.setPrefWidth(300);
-        col.setMinWidth(280);
-        col.setMaxWidth(320);
-        return col;
-    }
-
-    private VBox buildPublicationCard() {
-        HBox top = cardHeader("fth-upload-cloud", "Publication", null);
-
-        Label badge = new Label(level != null && NiveauStatus.isComplete(level) ? "Complet" : "Brouillon");
-        badge.getStyleClass().addAll("le-badge",
-                level != null && NiveauStatus.isComplete(level) ? "le-badge-ok" : "le-badge-draft");
-
-        showInPath.getStyleClass().add("le-check");
-        showInPath.setSelected(true);
-
-        return card(top, badge,
-                TeacherUi.field("Statut", status),
-                TeacherUi.field("Responsable pédagogique", owner),
-                showInPath);
-    }
-
-    private VBox buildPrereqCard() {
-        HBox top = cardHeader("fth-shield", "Prérequis et validation", null);
-
-        requirePrevious.getStyleClass().add("le-check");
-        requireTest.getStyleClass().add("le-check");
-        requirePrevious.setSelected(true);
-        requireTest.setSelected(true);
-
-        HBox validationRow = TeacherUi.row(
-                TeacherUi.field("Seuil (%)", threshold),
-                TeacherUi.field("Tentatives", attempts)
-        );
-
-        return card(top,
-                TeacherUi.field("Niveau précédent", previousLevel),
-                requirePrevious,
-                requireTest,
-                TeacherUi.field("Test de validation associé", validationTest),
-                validationRow);
-    }
-
-    private HBox buildWarning() {
-        FontIcon ic = icon("fth-alert-triangle", "le-warn-icon");
-        Label text = new Label(
-                "Les modifications peuvent impacter les apprenants déjà inscrits à ce niveau "
-                        + "(progression, seuil et accès au contenu).");
-        text.setWrapText(true);
-        text.getStyleClass().add("le-warn-text");
-        HBox.setHgrow(text, Priority.ALWAYS);
-
-        HBox box = new HBox(10, ic, text);
-        box.getStyleClass().add("le-warn");
-        box.setAlignment(Pos.TOP_LEFT);
-        return box;
-    }
-
-    /* ===================== ACTION BAR ===================== */
-
-    private HBox buildActionBar() {
-        Enseignant teacher = TeacherUi.currentTeacher();
-        String who = teacher.getPrenom() + " " + teacher.getNom();
-        Label info = new Label(level == null
-                ? "Nouveau niveau · non enregistré"
-                : "Dernière modification par " + who + " · " + LocalDateTime.now().format(LAST_EDIT));
-        info.getStyleClass().add("le-action-info");
-        HBox.setHgrow(info, Priority.ALWAYS);
-
-        Button cancel = TeacherUi.secondaryButton("Annuler", "fth-x", onClose);
-        Button save = TeacherUi.primaryButton(
-                level == null ? "Enregistrer le niveau" : "Enregistrer les modifications",
-                "fth-check",
-                this::save);
-
-        HBox bar = new HBox(12, info, cancel, save);
-        bar.getStyleClass().add("le-actionbar");
-        bar.setAlignment(Pos.CENTER_LEFT);
-        VBox.setMargin(bar, new Insets(20, -28, -30, -28));
-        return bar;
-    }
-
-    /* ===================== DATA ===================== */
+    /* ===================== CONFIGURATION DES CHAMPS ===================== */
 
     private void configureFields() {
-        name.getStyleClass().add("t-input");
-        name.setPromptText("Ex. : Intermédiaire");
+        codeField.getStyleClass().add("pylo-input");
+        codeField.setPromptText("Ex: LVL-01 — Débutant");
+        codeField.setMaxWidth(Double.MAX_VALUE);
 
-        subtitle.getStyleClass().add("t-input");
-        subtitle.setPromptText("Ex. : Structures de données");
+        orderSpinner.getStyleClass().add("pylo-input");
+        orderSpinner.setMaxWidth(Double.MAX_VALUE);
+        bindFocus(orderSpinner, orderSpinner.getEditor());
+        orderSpinner.getEditor().focusedProperty().addListener((o, a, focused) -> {
+            if (!focused) {
+                commitSpinner(orderSpinner);
+            }
+        });
 
-        description.getStyleClass().add("t-input");
-        description.setPromptText("Présentez le niveau, les notions abordées et le public visé.");
-        description.setWrapText(true);
-        description.setPrefRowCount(4);
+        descriptionArea.getStyleClass().add("pylo-input");
+        descriptionArea.setPromptText("Décrivez les objectifs pédagogiques et notions clés de ce niveau...");
+        descriptionArea.setWrapText(true);
+        descriptionArea.setPrefRowCount(3);
+        descriptionArea.setMaxWidth(Double.MAX_VALUE);
 
-        startDate.getStyleClass().add("t-input");
-        endDate.getStyleClass().add("t-input");
+        styleDatePicker(planDatePicker, "jj/mm/aaaa");
+        styleDatePicker(valDatePicker, "jj/mm/aaaa");
 
-        language.getStyleClass().add("t-input");
-        language.getItems().setAll("Python 3.12", "Python 3.11", "Python 3.10");
-        language.getSelectionModel().selectFirst();
-
-        status.getStyleClass().add("t-input");
-        status.getItems().setAll("Publié", "Brouillon", "Archivé");
-        status.getSelectionModel().select(
-                level != null && NiveauStatus.isComplete(level) ? "Publié" : "Brouillon");
-
-        Enseignant teacher = TeacherUi.currentTeacher();
-        String teacherName = teacher.getPrenom() + " " + teacher.getNom();
-        owner.getStyleClass().add("t-input");
-        owner.getItems().setAll(teacherName);
-        owner.getSelectionModel().selectFirst();
-
-        List<Niveau> levels = service.findNiveaux(teacher);
-        previousLevel.getStyleClass().add("t-input");
-        previousLevel.setPromptText("Aucun");
-        previousLevel.setConverter(levelConverter());
-        previousLevel.getItems().setAll(levels.stream()
-                .filter(n -> level == null || n.getIdNiveau() != level.getIdNiveau())
-                .toList());
-        if (level != null) {
-            levels.stream()
-                    .filter(n -> n.getOrdre() == level.getOrdre() - 1)
-                    .findFirst()
-                    .ifPresent(previousLevel.getSelectionModel()::select);
-        } else if (!previousLevel.getItems().isEmpty()) {
-            previousLevel.getSelectionModel().selectLast();
-        }
-
-        validationTest.getStyleClass().add("t-input");
-        validationTest.setPromptText("Aucun test");
-        if (level != null && level.getTest() != null) {
-            Test test = level.getTest();
-            String label = "Test · " + test.getQuestions().size() + " question(s)";
-            validationTest.getItems().setAll(label);
-            validationTest.getSelectionModel().selectFirst();
-        } else {
-            validationTest.getItems().setAll("À définir après création du test");
-            validationTest.getSelectionModel().selectFirst();
+        statusCombo.getStyleClass().add("pylo-select");
+        statusCombo.setMaxWidth(Double.MAX_VALUE);
+        statusCombo.getItems().setAll(STATUS_DRAFT, STATUS_PUBLISHED);
+        if (cssUrl != null) {
+            statusCombo.getStylesheets().add(cssUrl);
+            statusCombo.setOnShowing(e -> attachCssToScene(statusCombo.getScene()));
+            statusCombo.sceneProperty().addListener((o, a, s) -> attachCssToScene(s));
         }
     }
 
-    private void loadExistingValues() {
+    private void loadValues() {
         if (level == null) {
-            objectives.setAll(
-                    "Comprendre les notions fondamentales du niveau",
-                    "Réussir les exercices associés",
-                    "Valider le test de fin de niveau"
-            );
+            statusCombo.getSelectionModel().select(STATUS_DRAFT);
             return;
         }
-        name.setText(level.getNom());
-        description.setText(level.getDescription() == null ? "" : level.getDescription());
-        subtitle.setText(firstLineHint(level));
-        objectives.setAll(
-                "Maîtriser le contenu du niveau « " + level.getNom() + " »",
-                "Compléter les " + level.getCours().size() + " cours associés",
-                "Atteindre le seuil de " + Math.round(level.getSeuilReussite()) + " %"
-        );
+        codeField.setText(level.getNom() == null ? "" : level.getNom());
+        descriptionArea.setText(level.getDescription() == null ? "" : level.getDescription());
+        statusCombo.getSelectionModel().select(NiveauStatus.isComplete(level) ? STATUS_PUBLISHED : STATUS_DRAFT);
     }
 
-    private String firstLineHint(Niveau niveau) {
-        String d = niveau.getDescription();
-        if (d == null || d.isBlank()) {
-            return "";
-        }
-        String first = d.strip().split("\\R", 2)[0];
-        return first.length() > 60 ? first.substring(0, 57) + "…" : first;
+    private void wireClearErrorListeners() {
+        codeField.textProperty().addListener((o, a, b) -> clearErr(codeField));
+        descriptionArea.textProperty().addListener((o, a, b) -> clearErr(descriptionArea));
+        orderSpinner.valueProperty().addListener((o, a, b) -> clearErr(orderSpinner));
+        planDatePicker.valueProperty().addListener((o, a, b) -> {
+            clearErr(planDatePicker);
+            clearErr(valDatePicker);
+        });
+        valDatePicker.valueProperty().addListener((o, a, b) -> clearErr(valDatePicker));
     }
+
+    /* ===================== VALIDATION & SAUVEGARDE ===================== */
 
     private void save() {
+        hideError();
+        clearErr(codeField);
+        clearErr(descriptionArea);
+        clearErr(orderSpinner);
+        clearErr(planDatePicker);
+        clearErr(valDatePicker);
+        commitSpinner(orderSpinner);
+
         try {
-            onSaved.accept(submit());
+            String rawCode = trim(codeField);
+            String desc = trim(descriptionArea);
+            int ord = TeacherUi.intValue(orderSpinner);
+            LocalDate start = planDatePicker.getValue();
+            LocalDate end = valDatePicker.getValue();
+
+            if (rawCode.isBlank()) {
+                fail(codeField, "Veuillez saisir le code du niveau.");
+            }
+            if (ord < 1) {
+                fail(orderSpinner, "Veuillez indiquer un ordre valide (supérieur ou égal à 1).");
+            }
+            if (desc.isBlank()) {
+                fail(descriptionArea, "Veuillez saisir une description.");
+            }
+            if (start == null) {
+                fail(planDatePicker, "Veuillez choisir une date de planification.");
+            }
+            if (end != null && end.isBefore(start)) {
+                fail(valDatePicker, "La date de validation prévue doit être postérieure ou égale à la date de planification.");
+            }
+
+            int fallbackDays = level == null ? DEFAULT_DURATION : Math.max(1, level.getDuree());
+            LocalDate effectiveEnd = end != null ? end : start.plusDays(fallbackDays);
+            int days = (int) Math.max(1, ChronoUnit.DAYS.between(start, effectiveEnd));
+            int threshold = level == null ? DEFAULT_THRESHOLD : (int) Math.round(level.getSeuilReussite());
+
+            if (level == null) {
+                service.creerNiveau(TeacherUi.currentTeacher(), rawCode, desc, ord, start, effectiveEnd, threshold, days);
+                onSaved.accept("Niveau « " + rawCode + " » créé.");
+            } else {
+                service.modifierNiveau(level, rawCode, desc, ord, start, effectiveEnd, threshold, days);
+                onSaved.accept("Niveau « " + rawCode + " » mis à jour.");
+            }
         } catch (IllegalArgumentException e) {
-            TeacherUi.show(error, e.getMessage(), true);
+            errorBanner.setText(e.getMessage());
+            errorBanner.setVisible(true);
+            errorBanner.setManaged(true);
         }
     }
 
-    private String submit() {
-        String title = name.getText() == null ? "" : name.getText().trim();
-        String text = description.getText() == null ? "" : description.getText().trim();
-        if (!subtitle.getText().isBlank() && !text.contains(subtitle.getText().trim())) {
-            text = subtitle.getText().trim() + (text.isBlank() ? "" : "\n" + text);
-        }
+    /* ===================== CALENDRIER & HELPERS ===================== */
 
-        LocalDate start = startDate.getValue();
-        LocalDate end = endDate.getValue();
-        int niveauOrder = TeacherUi.intValue(order);
-        int days = TeacherUi.intValue(duration);
-        int passMark = TeacherUi.intValue(threshold);
+    private void styleDatePicker(DatePicker picker, String prompt) {
+        picker.getStyleClass().add("pylo-date-input");
+        picker.setPromptText(prompt);
+        picker.setMaxWidth(Double.MAX_VALUE);
+        picker.setConverter(dateConverter());
+        bindFocus(picker, picker.getEditor());
 
-        validate(title, start, end, niveauOrder, days, passMark);
-
-        if (level == null) {
-            service.creerNiveau(TeacherUi.currentTeacher(), title, text, niveauOrder, start, end, passMark, days);
-            return "Niveau « " + title + " » créé.";
-        }
-        service.modifierNiveau(level, title, text, niveauOrder, start, end, passMark, days);
-        return "Niveau « " + title + " » modifié.";
-    }
-
-    private void validate(String title, LocalDate start, LocalDate end, int niveauOrder, int days, int passMark) {
-        if (title.isBlank()) {
-            throw new IllegalArgumentException("Le nom du niveau est obligatoire.");
-        }
-        if (start == null || end == null) {
-            throw new IllegalArgumentException("Les dates de début et de fin sont obligatoires.");
-        }
-        if (end.isBefore(start)) {
-            throw new IllegalArgumentException("La date de fin doit être postérieure ou égale à la date de début.");
-        }
-        if (niveauOrder < 1) {
-            throw new IllegalArgumentException("L'ordre du niveau doit être supérieur à zéro.");
-        }
-        if (days < 1) {
-            throw new IllegalArgumentException("La durée doit être supérieure à zéro.");
-        }
-        if (passMark < 1 || passMark > 100) {
-            throw new IllegalArgumentException("Le seuil de réussite doit être compris entre 1 et 100 %.");
+        if (cssUrl != null) {
+            picker.getStylesheets().add(cssUrl);
+            picker.setOnShowing(e -> attachCssToScene(picker.getScene()));
+            picker.sceneProperty().addListener((o, a, s) -> attachCssToScene(s));
         }
     }
 
-    /* ===================== HELPERS ===================== */
-
-    private VBox card(Node... children) {
-        VBox card = new VBox(14, children);
-        card.getStyleClass().add("le-card");
-        return card;
-    }
-
-    private HBox cardHeader(String iconCode, String title, String subtitle) {
-        FontIcon ic = icon(iconCode, "le-card-icon");
-        Label t = new Label(title);
-        t.getStyleClass().add("le-card-title");
-        VBox copy = new VBox(2, t);
-        if (subtitle != null) {
-            Label s = new Label(subtitle);
-            s.getStyleClass().add("le-card-sub");
-            s.setWrapText(true);
-            copy.getChildren().add(s);
+    private void attachCssToScene(Scene scene) {
+        if (scene != null && cssUrl != null && !scene.getStylesheets().contains(cssUrl)) {
+            scene.getStylesheets().add(cssUrl);
         }
-        HBox row = new HBox(10, ic, copy);
-        row.setAlignment(Pos.CENTER_LEFT);
-        HBox.setHgrow(copy, Priority.ALWAYS);
-        return row;
     }
 
-    private FontIcon icon(String code, String style) {
-        FontIcon icon = new FontIcon(code);
-        icon.getStyleClass().add(style);
-        return icon;
-    }
-
-    private StringConverter<Niveau> levelConverter() {
+    private static StringConverter<LocalDate> dateConverter() {
         return new StringConverter<>() {
             @Override
-            public String toString(Niveau n) {
-                return n == null ? "" : TeacherUi.levelLabel(n);
+            public String toString(LocalDate date) {
+                return date == null ? "" : date.format(TeacherUi.DATE);
             }
 
             @Override
-            public Niveau fromString(String s) {
-                return null;
+            public LocalDate fromString(String text) {
+                if (text == null || text.isBlank()) {
+                    return null;
+                }
+                try {
+                    return LocalDate.parse(text.trim(), TeacherUi.DATE);
+                } catch (DateTimeParseException ignored) {
+                    try {
+                        return LocalDate.parse(text.trim());
+                    } catch (DateTimeParseException ex) {
+                        return null;
+                    }
+                }
             }
         };
     }
+
+    private static VBox field(String labelText, boolean required, String rightTag, Node control) {
+        HBox labelRow = new HBox(3, lbl(labelText, "pylo-field-label"));
+        if (required) {
+            labelRow.getChildren().add(lbl("*", "pylo-required"));
+        }
+        if (rightTag != null && !rightTag.isBlank()) {
+            Region spacer = new Region();
+            HBox.setHgrow(spacer, Priority.ALWAYS);
+            labelRow.getChildren().addAll(spacer, lbl(rightTag, "pylo-field-tag"));
+        }
+        labelRow.setAlignment(Pos.CENTER_LEFT);
+
+        VBox group = new VBox(6, labelRow, control);
+        group.getStyleClass().add("pylo-field-group");
+        HBox.setHgrow(group, Priority.ALWAYS);
+        return group;
+    }
+
+    /** Deux champs côte à côte ; empilés en une colonne quand la carte est étroite. */
+    private GridPane twoCols(Node left, Node right) {
+        GridPane grid = new GridPane();
+        grid.setHgap(16);
+        grid.setVgap(14);
+        grid.setMaxWidth(Double.MAX_VALUE);
+        if (left instanceof Region) {
+            ((Region) left).setMaxWidth(Double.MAX_VALUE);
+        }
+        if (right instanceof Region) {
+            ((Region) right).setMaxWidth(Double.MAX_VALUE);
+        }
+
+        Runnable layout = () -> {
+            grid.getChildren().clear();
+            grid.getColumnConstraints().clear();
+            int cols = narrow ? 1 : 2;
+            for (int i = 0; i < cols; i++) {
+                ColumnConstraints cc = new ColumnConstraints();
+                cc.setPercentWidth(100.0 / cols);
+                cc.setHgrow(Priority.ALWAYS);
+                grid.getColumnConstraints().add(cc);
+            }
+            grid.add(left, 0, 0);
+            grid.add(right, narrow ? 0 : 1, narrow ? 1 : 0);
+        };
+        responsive.add(layout);
+        layout.run();
+        return grid;
+    }
+
+    private static void bindFocus(Node wrapper, Node editor) {
+        if (editor != null) {
+            editor.focusedProperty().addListener((o, a, focused) -> {
+                if (focused) {
+                    if (!wrapper.getStyleClass().contains("lv-focused")) {
+                        wrapper.getStyleClass().add("lv-focused");
+                    }
+                } else {
+                    wrapper.getStyleClass().remove("lv-focused");
+                }
+            });
+        }
+    }
+
+    private static void commitSpinner(Spinner<Integer> s) {
+        if (s == null || !s.isEditable() || s.getValueFactory() == null) {
+            return;
+        }
+        try {
+            Integer v = s.getValueFactory().getConverter().fromString(s.getEditor().getText());
+            if (v != null) {
+                s.getValueFactory().setValue(v);
+            }
+        } catch (RuntimeException ignored) {
+            if (s.getValue() != null) {
+                s.getEditor().setText(String.valueOf(s.getValue()));
+            }
+        }
+    }
+
+    private void fail(Node target, String msg) {
+        if (!target.getStyleClass().contains("lv-error")) {
+            target.getStyleClass().add("lv-error");
+        }
+        target.requestFocus();
+        throw new IllegalArgumentException(msg);
+    }
+
+    private void hideError() {
+        errorBanner.setText("");
+        errorBanner.setVisible(false);
+        errorBanner.setManaged(false);
+    }
+
+    private static Button actionBtn(String text, String style, Runnable action) {
+        Button b = new Button(text);
+        b.setMinWidth(Region.USE_PREF_SIZE);
+        b.getStyleClass().add(style);
+        b.setOnAction(e -> action.run());
+        return b;
+    }
+
+    private static Label lbl(String text, String... classes) {
+        Label l = new Label(text);
+        l.getStyleClass().addAll(classes);
+        return l;
+    }
+
+    private String safeName() {
+        return level == null || level.getNom() == null || level.getNom().isBlank() ? "Sans nom" : level.getNom();
+    }
+
+    private static void clearErr(Node n) { n.getStyleClass().remove("lv-error"); }
+    private static String trim(TextInputControl c) { return c.getText() == null ? "" : c.getText().trim(); }
 }

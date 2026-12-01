@@ -434,11 +434,11 @@ public final class HomePage extends StackPane {
                 "hp-bento-text-sm");
         VBox light = new VBox(10);
         light.getStyleClass().addAll("hp-bento", "hp-bento-light");
-        StackPane frame = new StackPane(img("hy-explain.png", maxWidthOf(620), 340.0 / 620));
+        StackPane frame = new StackPane(img("hy-explain.png", maxWidthOf(420), 150.0 / 420));
         frame.getStyleClass().add("hp-frame");
-        frame.setPrefHeight(160);
-        frame.setMinHeight(160);
-        frame.setMaxHeight(160);
+        frame.setPrefHeight(150);
+        frame.setMinHeight(150);
+        frame.setMaxHeight(150);
         frame.setAlignment(Pos.BOTTOM_CENTER);
         clipRounded(frame, 16);
         Region fill3 = new Region();
@@ -836,7 +836,7 @@ public final class HomePage extends StackPane {
 
     private Node footer() {
         Button startBtn = button("Commencer à apprendre", () -> scrollTo(secCta), "hp-foot-btn");
-        VBox c1 = new VBox(0, lbl("Plateforme PYLO", "hp-foot-brand"), lbl("Apprentissage interactif de Python", "hp-foot-sub"), startBtn);
+        VBox c1 = new VBox(0, lbl("Apprentissage interactif de Python", "hp-foot-sub"), startBtn);
         VBox.setMargin(startBtn, new Insets(20, 0, 0, 0));
 
         VBox c2 = column("Pages",
@@ -863,16 +863,7 @@ public final class HomePage extends StackPane {
 
         GridPane cols = grid(36, 5, 3, 2, c1, c2, c3, c4, c5);
 
-        Label wordmark = new Label("Plateforme PYLO");
-        wordmark.getStyleClass().add("hp-wordmark");
-        wordmark.styleProperty().bind(Bindings.createStringBinding(
-                () -> "-fx-font-size: " + Math.max(34, Math.min(140, getWidth() * 0.11)) + "px;", widthProperty()));
-        wordmark.setMaxWidth(Double.MAX_VALUE);
-        wordmark.setAlignment(Pos.CENTER);
-
-        VBox box = new VBox(cols, wordmark);
-        VBox.setMargin(wordmark, new Insets(72, 0, 0, 0));
-        return box;
+        return new VBox(cols);
     }
 
     private static VBox column(String title, Node... links) {

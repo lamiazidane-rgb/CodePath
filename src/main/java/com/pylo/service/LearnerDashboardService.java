@@ -8,5 +8,5 @@ public interface LearnerDashboardService {
     PeriodStats getStats(Period period);
     List<LevelProgress> getLevels();
     List<ActivityItem> getRecentActivities();
-    List<Badge> getBadges();
+
 }

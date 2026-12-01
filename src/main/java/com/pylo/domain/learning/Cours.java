@@ -29,6 +29,7 @@ public class Cours {
 
     private Niveau niveau;   // niveau auquel appartient ce cours
     private final List<Chapitre> chapitres = new ArrayList<>();
+    private final List<Exercice> exercices = new ArrayList<>();
 
     public Cours(int idCours, String titre, String description, String contenu, int ordre) {
         this.idCours = idCours;
@@ -75,6 +76,34 @@ public class Cours {
     public int nombreChapitres() { return chapitres.size(); }
 
     public int nombreLecons() { return chapitres.stream().mapToInt(c -> c.getLecons().size()).sum(); }
+
+    public void ajouterExercice(Exercice exercice) {
+        Objects.requireNonNull(exercice, "L'exercice est obligatoire.");
+        if (exercice.getCours() == this) {
+            return;
+        }
+        if (exercice.getCours() != null) {
+            exercice.getCours().retirerExercice(exercice);
+        } else if (exercice.getNiveau() != null) {
+            exercice.getNiveau().retirerExercice(exercice);
+        }
+        exercices.add(exercice);
+        exercice.setCours(this);
+    }
+
+    public void retirerExercice(Exercice exercice) {
+        if (exercices.remove(exercice)) {
+            exercice.setCours(null);
+        }
+    }
+
+    public List<Exercice> getExercices() {
+        return Collections.unmodifiableList(exercices);
+    }
+
+    public List<Exercice> getExercicesPublies() {
+        return exercices.stream().filter(Exercice::isPublie).toList();
+    }
 
     /** Durée affichée : somme des chapitres si le cours en a, sinon durée saisie. */
     public int dureeTotaleMinutes() {
