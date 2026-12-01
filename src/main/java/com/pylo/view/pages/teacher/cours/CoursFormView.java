@@ -2,15 +2,11 @@ package com.pylo.view.pages.teacher.cours;
 
 import static com.pylo.view.pages.teacher.cours.CoursView.attachStyles;
 import static com.pylo.view.pages.teacher.cours.CoursView.blankToNull;
-import static com.pylo.view.pages.teacher.cours.CoursView.btn;
 import static com.pylo.view.pages.teacher.cours.CoursView.chooseFile;
 import static com.pylo.view.pages.teacher.cours.CoursView.cover;
-import static com.pylo.view.pages.teacher.cours.CoursView.createGrid;
 import static com.pylo.view.pages.teacher.cours.CoursView.hookPopup;
 import static com.pylo.view.pages.teacher.cours.CoursView.lbl;
 import static com.pylo.view.pages.teacher.cours.CoursView.orDefault;
-import static com.pylo.view.pages.teacher.cours.CoursView.spacer;
-import static com.pylo.view.pages.teacher.cours.CoursView.wrap;
 
 import com.pylo.domain.learning.Cours;
 import com.pylo.domain.learning.Cours.Chapitre;
@@ -28,8 +24,6 @@ import javafx.scene.control.Spinner;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextInputControl;
-import javafx.scene.layout.ColumnConstraints;
-import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -37,20 +31,22 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 
+import java.net.URL;
 import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Formulaire « Créer un nouveau cours » (et modification) — reproduction exacte
- * de la modale NEW COURSE PYLO en 3 sections encadrées (#F8F8FA) :
- * 1. Informations générales · 2. Image du cours · 3. Publication.
- *
- * Affiché seul, centré, dans {@code CoursView.FormDialog} (fenêtre modale transparente).
+ * Formulaire « Créer un nouveau cours » (et modification) et formulaire de chapitre.
+ * Même carte et même charte que le formulaire d'exercice (teacher-exercise-form.css).
+ * Affiché seul, centré, dans la fenêtre modale transparente.
  */
 class CoursFormView extends VBox {
 
-    private static final String ST_DRAFT = "Draft (Brouillon — préparation des leçons)";
-    private static final String ST_PUBLISHED = "Published (Publié — visible aux apprenants)";
+    private static final String FORM_CSS_PATH = "/css/pages/teacher-exercise-form.css";
+    private static final String LEVEL_CSS_PATH = "/css/pages/teacher-level-edit.css";
+
+    private static final String ST_DRAFT = "Brouillon (préparation des leçons)";
+    private static final String ST_PUBLISHED = "Publié (visible aux apprenants)";
 
     private static final String PRESET_PYTHON = "https://images.unsplash.com/photo-1526379095098-d400fd0bf935?auto=format&fit=crop&w=800&q=80";
     private static final String PRESET_ALGO = "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=80";
@@ -63,7 +59,7 @@ class CoursFormView extends VBox {
 
     private Runnable dismiss = () -> { };
 
-    private final Label errorBanner = new Label();
+    private final Label errorBanner = TeacherUi.messageLabel();
     private final TextField titleField = new TextField();
     private final TextArea descriptionArea = new TextArea();
     private final ComboBox<Niveau> levelCombo = new ComboBox<>();
@@ -73,22 +69,13 @@ class CoursFormView extends VBox {
     private final StackPane previewPane = new StackPane();
     private final ComboBox<String> statusCombo = new ComboBox<>();
 
-    private final GridPane metaGrid = new GridPane();
-    private Node[] metaFields;
-    private boolean compact;
-
     CoursFormView(CoursFlow flow, Cours course, List<Niveau> levels, Niveau selectedLevel) {
-        super(0);
+        super(16);
         this.flow = flow;
         this.course = course;
 
-        /* Racine transparente : uniquement les variables de charte (cr-vars), aucun fond de page */
-        getStyleClass().add("cr-vars");
-        setStyle("-fx-background-color: transparent;");
-        setAlignment(Pos.TOP_CENTER);
-        setFillWidth(true);
-        setMaxWidth(620);
-        attachStyles(this);
+        applyCardStyle(this, 620);
+        attachStyles(this);   // classes de couverture (cr-cover…) pour l'aperçu d'image
 
         int initOrder = course == null ? 1 : Math.max(1, course.getOrdre());
         int initHours = course == null ? 5 : Math.max(1, (course.getDureeMinutes() + 30) / 60);
@@ -100,10 +87,7 @@ class CoursFormView extends VBox {
         initialStatus = statusCombo.getValue();
         wireClearErrorListeners();
 
-        VBox card = buildModalCard();
-        card.setMaxWidth(620);
-        card.setMinWidth(0);
-        getChildren().add(card);
+        buildForm();
     }
 
     /** Appelé par la fenêtre modale : ferme (avec animation) le formulaire. */
@@ -111,48 +95,67 @@ class CoursFormView extends VBox {
         this.dismiss = dismiss == null ? () -> { } : dismiss;
     }
 
-    /* ===================== CARTE FORMULAIRE (3 SECTIONS) ===================== */
+    /** Même carte que ExerciceFormView : fond blanc, bord arrondi, ombre (via teacher-exercise-form.css). */
+    private static void applyCardStyle(VBox card, double maxWidth) {
+        for (String path : new String[]{FORM_CSS_PATH, LEVEL_CSS_PATH}) {
+            URL css = CoursFormView.class.getResource(path);
+            if (css != null) {
+                card.getStylesheets().add(css.toExternalForm());
+            }
+        }
+        card.getStyleClass().addAll("ex-form", "lv-vars", "lv-modal-card");
+        card.setFillWidth(true);
+        card.setMaxWidth(maxWidth);
+    }
 
-    private VBox buildModalCard() {
-        Label kicker = lbl(course == null ? "NEW COURSE" : "MODIFICATION DU COURS", "lv-modal-kicker");
-        Label title = lbl(course == null ? "Créer un nouveau cours" : "Modifier le cours : " + course.getTitre(),
-                "cr-modal-title", "lv-modal-title");
-        Label sub = wrap(lbl("Remplissez les informations du cours.", "cr-muted", "lv-modal-sub"));
-        VBox headCopy = new VBox(5, kicker, title, sub);
-        HBox.setHgrow(headCopy, Priority.ALWAYS);
+    private static HBox formHeader(String kicker, String title, String subtitle) {
+        Label subtitleLabel = TeacherUi.label(subtitle, "card-text");
+        subtitleLabel.setWrapText(true);
+        VBox copy = new VBox(5,
+                TeacherUi.label(kicker, "ex-kicker"),
+                TeacherUi.label(title, "page-title"),
+                subtitleLabel);
+        HBox.setHgrow(copy, Priority.ALWAYS);
+        HBox header = new HBox(copy);
+        header.setAlignment(Pos.CENTER_LEFT);
+        header.getStyleClass().add("lv-modal-head");
+        return header;
+    }
 
-        Button closeBtn = new Button("✕");
-        closeBtn.getStyleClass().addAll("cr-del-btn", "lv-close-btn");
-        closeBtn.setOnAction(e -> close());
+    private static HBox actions(Node... nodes) {
+        HBox row = new HBox(10, nodes);
+        row.getStyleClass().add("ex-form-actions");
+        row.setAlignment(Pos.CENTER_RIGHT);
+        return row;
+    }
 
-        HBox header = new HBox(12, headCopy, closeBtn);
-        header.setAlignment(Pos.TOP_LEFT);
-        header.getStyleClass().addAll("cr-modal-head", "lv-modal-head");
+    /* ===================== FORMULAIRE COURS ===================== */
 
-        errorBanner.getStyleClass().add("cr-error-banner");
-        errorBanner.setWrapText(true);
-        errorBanner.setMaxWidth(Double.MAX_VALUE);
+    private void buildForm() {
+        errorBanner.getStyleClass().add("ex-validation-message");
         hideError();
 
-        /* 1. Informations générales (grille responsive : 3 colonnes → 1 colonne) */
-        metaGrid.setHgap(12);
-        metaGrid.setVgap(10);
-        metaFields = new Node[] {
-                field("Niveau associé", true, levelCombo),
-                field("Ordre du cours", true, orderSpinner),
-                field("Durée estimée (heures)", false, hoursSpinner)
-        };
-        layoutMeta(false);
+        VBox general = TeacherUi.card(
+                TeacherUi.label("Informations générales", "card-title"),
+                TeacherUi.label("Donnez un titre clair et décrivez ce que l'apprenant va découvrir.", "card-text"),
+                TeacherUi.field("Titre du cours *", titleField),
+                TeacherUi.field("Description du cours *", descriptionArea));
+        general.getStyleClass().add("ex-form-card");
 
-        VBox sec1 = sectionBox("1. INFORMATIONS GÉNÉRALES", null,
-                field("Titre du cours", true, titleField),
-                field("Description du cours", true, descriptionArea),
-                metaGrid);
+        VBox settings = TeacherUi.card(
+                TeacherUi.label("Paramètres", "card-title"),
+                TeacherUi.label("Niveau, position du cours dans le niveau, durée et statut.", "card-text"),
+                TeacherUi.row(
+                        TeacherUi.field("Niveau associé *", levelCombo),
+                        TeacherUi.field("Ordre du cours *", orderSpinner)),
+                TeacherUi.row(
+                        TeacherUi.field("Durée estimée (heures)", hoursSpinner),
+                        TeacherUi.field("Statut *", statusCombo)));
+        settings.getStyleClass().add("ex-form-card");
 
-        /* 2. Image du cours */
-        Button browseBtn = btn("+ Ajouter une image", null, "btn-secondary", this::chooseImageFile);
+        Button browse = TeacherUi.secondaryButton("Ajouter une image", "fth-image", this::chooseImageFile);
         HBox.setHgrow(imageField, Priority.ALWAYS);
-        HBox urlRow = new HBox(10, imageField, browseBtn);
+        HBox urlRow = new HBox(10, imageField, browse);
         urlRow.setAlignment(Pos.CENTER_LEFT);
 
         previewPane.setMinSize(96, 56);
@@ -165,68 +168,31 @@ class CoursFormView extends VBox {
                 presetChip("Algorithmique", PRESET_ALGO),
                 presetChip("Terminal", PRESET_TERM));
         presets.setAlignment(Pos.CENTER_LEFT);
-
         HBox previewRow = new HBox(12, previewPane, presets);
         previewRow.setAlignment(Pos.CENTER_LEFT);
 
-        VBox sec2 = sectionBox("2. IMAGE DU COURS", "Facultative",
-                lbl("Image de couverture (facultative)", "pylo-field-label"),
-                wrap(lbl("Une illustration pour identifier le cours. Collez un lien image ou cliquez sur « Ajouter une image ».", "cr-subtle")),
+        VBox image = TeacherUi.card(
+                TeacherUi.label("Image du cours", "card-title"),
+                TeacherUi.label("Facultative : collez un lien image ou ajoutez un fichier.", "card-text"),
                 urlRow,
                 previewRow);
+        image.getStyleClass().add("ex-form-card");
 
-        /* 3. Publication */
-        VBox sec3 = sectionBox("3. PUBLICATION", null,
-                field("Statut", true, statusCombo));
+        Button cancel = TeacherUi.secondaryButton("Annuler", "fth-x", this::close);
+        Button save = TeacherUi.primaryButton(
+                course == null ? "Créer le cours" : "Enregistrer les modifications", "fth-check", this::save);
 
-        Button cancelBtn = btn("Annuler", null, "btn-secondary", this::close);
-        Button saveBtn = btn(course == null ? "Créer le cours" : "Enregistrer les modifications", null, "btn-primary", this::save);
-        HBox footer = new HBox(10, cancelBtn, saveBtn);
-        footer.setAlignment(Pos.CENTER_RIGHT);
-        footer.getStyleClass().addAll("cr-modal-footer", "lv-modal-footer");
-
-        VBox card = new VBox(16, header, errorBanner, sec1, sec2, sec3, footer);
-        card.getStyleClass().addAll("cr-modal-card", "lv-modal-card");
-        card.setFillWidth(true);
-
-        /* Responsive : une seule colonne quand la carte est étroite */
-        card.widthProperty().addListener((o, a, w) -> {
-            boolean narrow = w.doubleValue() > 0 && w.doubleValue() < 540;
-            if (narrow != compact) {
-                layoutMeta(narrow);
-            }
-        });
-        return card;
-    }
-
-    private void layoutMeta(boolean compactMode) {
-        compact = compactMode;
-        metaGrid.getChildren().clear();
-        metaGrid.getColumnConstraints().clear();
-        int cols = compactMode ? 1 : 3;
-        for (int i = 0; i < cols; i++) {
-            ColumnConstraints cc = new ColumnConstraints();
-            cc.setPercentWidth(100.0 / cols);
-            cc.setHgrow(Priority.ALWAYS);
-            metaGrid.getColumnConstraints().add(cc);
-        }
-        for (int i = 0; i < metaFields.length; i++) {
-            metaGrid.add(metaFields[i], compactMode ? 0 : i, compactMode ? i : 0);
-        }
-    }
-
-    private static VBox sectionBox(String title, String rightNote, Node... content) {
-        HBox head = new HBox(8, lbl(title, "cr-section-kicker"));
-        if (rightNote != null) {
-            head.getChildren().addAll(spacer(), lbl(rightNote, "cr-subtle"));
-        }
-        head.setAlignment(Pos.CENTER_LEFT);
-
-        VBox box = new VBox(10, head);
-        box.getChildren().addAll(content);
-        box.getStyleClass().add("cr-form-box");
-        box.setFillWidth(true);
-        return box;
+        getChildren().setAll(
+                formHeader(course == null ? "NOUVEAU COURS" : "MODIFICATION DU COURS",
+                        course == null ? "Créer un nouveau cours" : "Modifier le cours",
+                        course == null
+                                ? "Remplissez les informations, puis choisissez le statut du cours."
+                                : course.getTitre()),
+                general,
+                settings,
+                image,
+                errorBanner,
+                actions(cancel, save));
     }
 
     private Button presetChip(String label, String url) {
@@ -242,17 +208,17 @@ class CoursFormView extends VBox {
     /* ===================== CONFIGURATION DES CHAMPS ===================== */
 
     private void configureFields(List<Niveau> levels) {
-        titleField.getStyleClass().add("pylo-input");
-        titleField.setPromptText("Ex: Introduction à Python");
+        titleField.getStyleClass().addAll("t-input", "ex-input", "pylo-input");
+        titleField.setPromptText("Ex. : Introduction à Python");
         titleField.setMaxWidth(Double.MAX_VALUE);
 
-        descriptionArea.getStyleClass().add("pylo-input");
+        descriptionArea.getStyleClass().addAll("t-input", "ex-input", "pylo-input");
         descriptionArea.setPromptText("Découvrir le langage Python et apprendre à écrire ses premiers programmes.");
         descriptionArea.setWrapText(true);
         descriptionArea.setPrefRowCount(3);
         descriptionArea.setMaxWidth(Double.MAX_VALUE);
 
-        levelCombo.getStyleClass().add("pylo-select");
+        levelCombo.getStyleClass().addAll("t-input", "ex-input", "pylo-select");
         levelCombo.setPromptText("Sélectionner un niveau");
         levelCombo.setMaxWidth(Double.MAX_VALUE);
         levelCombo.getItems().setAll(levels);
@@ -264,13 +230,15 @@ class CoursFormView extends VBox {
 
         styleSpinner(orderSpinner);
         styleSpinner(hoursSpinner);
+        orderSpinner.getStyleClass().add("ex-input");
+        hoursSpinner.getStyleClass().add("ex-input");
 
-        imageField.getStyleClass().add("pylo-input");
+        imageField.getStyleClass().addAll("t-input", "ex-input", "pylo-input");
         imageField.setPromptText("https://images.unsplash.com/... ou fichier local");
         imageField.setMaxWidth(Double.MAX_VALUE);
         imageField.textProperty().addListener((o, a, b) -> refreshPreview());
 
-        statusCombo.getStyleClass().add("pylo-select");
+        statusCombo.getStyleClass().addAll("t-input", "ex-input", "pylo-select");
         statusCombo.setMaxWidth(Double.MAX_VALUE);
         statusCombo.getItems().setAll(ST_DRAFT, ST_PUBLISHED);
         hookPopup(statusCombo);
@@ -316,7 +284,7 @@ class CoursFormView extends VBox {
         previewPane.getChildren().setAll(cover(blankToNull(imageField.getText()), 56, false));
     }
 
-    /** Fermeture simple (✕ / Annuler) : la page Cours reste telle quelle derrière. */
+    /** Fermeture simple (Annuler) : la page Cours reste telle quelle derrière. */
     private void close() {
         dismiss.run();
     }
@@ -389,53 +357,46 @@ class CoursFormView extends VBox {
             }
             dismiss.run();   // succès : la page de détails est déjà affichée derrière, on ferme le formulaire
         } catch (IllegalArgumentException | IllegalStateException e) {
-            errorBanner.setText(e.getMessage());
-            errorBanner.setVisible(true);
-            errorBanner.setManaged(true);
+            TeacherUi.show(errorBanner, e.getMessage(), true);
         }
     }
 
     /* ===================== FORMULAIRE DE CHAPITRE ===================== */
 
-    static Node chapterForm(Cours course, Chapitre existing, Runnable onCancel, Consumer<String> onSaved) {
+    static VBox chapterForm(Cours course, Chapitre existing, Runnable onCancel, Consumer<String> onSaved) {
         TextField title = new TextField(existing == null ? "" : orDefault(existing.getTitre(), ""));
-        title.getStyleClass().add("pylo-input");
-        title.setPromptText("Ex: Fondamentaux des variables");
+        title.getStyleClass().addAll("t-input", "ex-input", "pylo-input");
+        title.setPromptText("Ex. : Fondamentaux des variables");
 
         TextArea desc = new TextArea(existing == null ? "" : orDefault(existing.getDescription(), ""));
-        desc.getStyleClass().add("pylo-input");
+        desc.getStyleClass().addAll("t-input", "ex-input", "pylo-input");
         desc.setPromptText("Présentation du chapitre (facultative)");
         desc.setWrapText(true);
         desc.setPrefRowCount(3);
 
         Spinner<Integer> mins = TeacherUi.spinner(0, 600, existing == null ? 30 : existing.getDureeMinutes());
         styleSpinner(mins);
+        mins.getStyleClass().add("ex-input");
 
-        Label err = new Label();
-        err.getStyleClass().add("cr-error-banner");
-        err.setVisible(false);
-        err.setManaged(false);
+        Label err = TeacherUi.messageLabel();
+        err.getStyleClass().add("ex-validation-message");
+        TeacherUi.show(err, null, false);
+        title.textProperty().addListener((o, a, b) -> TeacherUi.show(err, null, false));
 
-        String heading = existing == null ? "Nouveau chapitre" : "Modifier le chapitre";
-        Button close = new Button("✕");
-        close.getStyleClass().addAll("cr-del-btn", "lv-close-btn");
-        close.setOnAction(event -> onCancel.run());
-        VBox headingBox = new VBox(4,
-                lbl(heading.toUpperCase(), "cr-section-kicker", "lv-modal-kicker"),
-                lbl(course.getTitre(), "cr-modal-title", "lv-modal-title"));
-        HBox header = new HBox(12, headingBox, close);
-        HBox.setHgrow(headingBox, Priority.ALWAYS);
-        header.setAlignment(Pos.TOP_LEFT);
-        header.getStyleClass().addAll("cr-modal-head", "lv-modal-head");
+        VBox content = TeacherUi.card(
+                TeacherUi.label("Informations du chapitre", "card-title"),
+                TeacherUi.label("Donnez un titre clair et une courte présentation.", "card-text"),
+                TeacherUi.field("Titre du chapitre *", title),
+                TeacherUi.field("Description", desc),
+                TeacherUi.field("Durée estimée (minutes)", mins));
+        content.getStyleClass().add("ex-form-card");
 
-        Button cancel = btn("Annuler", null, "btn-secondary", onCancel);
-        Button save = btn("Enregistrer", null, "btn-primary", () -> {
+        Button cancel = TeacherUi.secondaryButton("Annuler", "fth-x", onCancel);
+        Button save = TeacherUi.primaryButton("Enregistrer", "fth-check", () -> {
             commitSpinner(mins);
             String name = trim(title);
             if (name.isBlank()) {
-                err.setText("Le titre du chapitre est obligatoire.");
-                err.setVisible(true);
-                err.setManaged(true);
+                TeacherUi.show(err, "Le titre du chapitre est obligatoire.", true);
                 title.requestFocus();
                 return;
             }
@@ -454,23 +415,19 @@ class CoursFormView extends VBox {
             onSaved.accept(message);
         });
 
-        HBox footer = new HBox(10, cancel, save);
-        footer.setAlignment(Pos.CENTER_RIGHT);
-        footer.getStyleClass().addAll("cr-modal-footer", "lv-modal-footer");
-        VBox form = new VBox(14,
-                header,
+        VBox form = new VBox(16,
+                formHeader(existing == null ? "NOUVEAU CHAPITRE" : "MODIFICATION DU CHAPITRE",
+                        existing == null ? "Ajouter un chapitre" : "Modifier le chapitre",
+                        course.getTitre()),
+                content,
                 err,
-                field("Titre du chapitre", true, title),
-                field("Description", false, desc),
-                field("Durée estimée (minutes)", false, mins),
-                footer);
-        form.getStyleClass().addAll("cr-modal-card", "lv-modal-card", "lv-root");
-        form.setMaxWidth(620);
+                actions(cancel, save));
+        applyCardStyle(form, 560);
         attachStyles(form);
         return form;
     }
 
-    /* ===================== UTILITAIRES ===================== */
+    /* ===================== UTILITAIRES (utilisés aussi par LeconStudioView) ===================== */
 
     static VBox field(String labelText, boolean required, Node control) {
         HBox row = new HBox(3, lbl(labelText, "pylo-field-label"));
@@ -529,9 +486,7 @@ class CoursFormView extends VBox {
     }
 
     private void hideError() {
-        errorBanner.setText("");
-        errorBanner.setVisible(false);
-        errorBanner.setManaged(false);
+        TeacherUi.show(errorBanner, null, false);
     }
 
     private static void clearErr(Node n) { n.getStyleClass().remove("cr-error"); }

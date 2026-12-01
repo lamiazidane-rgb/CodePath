@@ -63,14 +63,15 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
  * Studio Éditeur de Leçon pédagogique (Blocs A / B / C + IDE sombre exemple.py + Ressources)
- * ET Aperçu élève unifié (Leçon ou Cours complet avec rendu Markdown) — 100 % stylisé via
- * les feuilles de style cours et la charte partagée des niveaux.
+ * ET Aperçu élève unifié (Leçon ou Cours complet avec rendu Markdown). Affiché dans la
+ * fenêtre modale centrée (FormDialog) ; l'aperçu remplace l'éditeur dans la même fenêtre.
  */
 class LeconStudioView extends VBox {
 
@@ -88,6 +89,11 @@ class LeconStudioView extends VBox {
     private final Cours course;
     private final Chapitre initialChapter;
     private Lecon lesson;
+
+    /* Liaison avec la fenêtre modale */
+    private Runnable dismiss;
+    private Consumer<Region> swapper;
+    private boolean inDialog;
 
     private final Label banner = new Label();
     private final TextField titleField = new TextField();
@@ -115,10 +121,14 @@ class LeconStudioView extends VBox {
         this.initialChapter = chapter;
         this.lesson = lesson;
 
-        getStyleClass().addAll("page", "t-page", "cr-root", "lv-root", "cr-modal-wrap", "lv-modal-wrap");
+        // Variables de charte SANS fond de page : la fenêtre modale gère fond, flou et centrage
+        getStyleClass().add("cr-vars");
+        setStyle("-fx-background-color: transparent;");
         setAlignment(Pos.TOP_CENTER);
         setFillWidth(true);
+        setMaxWidth(920);
         attachStyles(this);
+        this.dismiss = () -> flow.detail(course);   // secours si aucune fenêtre modale
 
         int initOrder = lesson == null ? chapter.getLecons().size() + 1 : Math.max(1, lesson.getOrdre());
         int initMinutes = lesson == null ? 15 : Math.max(1, lesson.getDureeMinutes());
@@ -131,6 +141,13 @@ class LeconStudioView extends VBox {
         VBox studio = buildStudioCard();
         studio.setMaxWidth(920);
         getChildren().add(studio);
+    }
+
+    /** Appelé par CoursFlow.lessonEditor : branche la fermeture et le remplacement de contenu. */
+    void bind(Runnable dismiss, Consumer<Region> swapper) {
+        this.dismiss = dismiss;
+        this.swapper = swapper;
+        this.inDialog = true;
     }
 
     /* ===================== CONSTRUCTION DU STUDIO (MODALE C) ===================== */
@@ -152,7 +169,7 @@ class LeconStudioView extends VBox {
         Button previewBtn = btn("Aperçu élève", "fth-eye", "btn-yellow", this::openLivePreview);
         Button closeBtn = new Button("✕");
         closeBtn.getStyleClass().addAll("cr-del-btn", "lv-close-btn");
-        closeBtn.setOnAction(e -> flow.detail(course));
+        closeBtn.setOnAction(e -> dismiss.run());
 
         HBox studioHead = new HBox(12, iconBox, headCopy, previewBtn, closeBtn);
         studioHead.setAlignment(Pos.CENTER_LEFT);
@@ -171,7 +188,7 @@ class LeconStudioView extends VBox {
         HBox footer = new HBox(10,
                 tip,
                 spacer(),
-                btn("Annuler", null, "btn-secondary", () -> flow.detail(course)),
+                btn("Annuler", null, "btn-secondary", () -> dismiss.run()),
                 btn("Enregistrer la leçon", null, "btn-primary", this::save));
         footer.setAlignment(Pos.CENTER_LEFT);
         footer.getStyleClass().addAll("le-studio-footer", "lv-modal-footer");
@@ -442,7 +459,10 @@ class LeconStudioView extends VBox {
             adjustLessonOrder(targetChapter, lesson, targetOrder);
 
             flow.save(course);
-            flow.detail(course, "Leçon « " + name + " » enregistrée.");
+            flow.detail(course, "Leçon « " + name + " » enregistrée.");   // la page se rafraîchit derrière
+            if (inDialog) {
+                dismiss.run();                                              // la fenêtre se ferme en fondu
+            }
         } catch (IllegalArgumentException e) {
             showBanner(banner, e.getMessage(), true);
         }
@@ -455,7 +475,23 @@ class LeconStudioView extends VBox {
                 TeacherUi.intValue(orderSpinner), TeacherUi.intValue(durationSpinner));
         draft.definirExemples(buildExamplesList());
         draft.definirRessources(buildResourcesList());
-        flow.show(previewLesson(draft, () -> flow.show(this)));
+
+        if (swapper == null) {
+            flow.show(previewLesson(draft, () -> flow.show(this)));
+            return;
+        }
+        /* L'aperçu remplace l'éditeur dans la même fenêtre ; « Retour » restaure l'éditeur intact */
+        swapper.accept(framed(previewLesson(draft, () -> swapper.accept(this))));
+    }
+
+    private static VBox framed(Node preview) {
+        preview.setStyle("-fx-background-color: transparent;");
+        VBox frame = new VBox(preview);
+        frame.getStyleClass().add("cr-vars");
+        frame.setStyle("-fx-background-color: #F8F8FA; -fx-background-radius: 10;"
+                + "-fx-border-color: #D2D5DF; -fx-border-radius: 10;"
+                + "-fx-effect: dropshadow(gaussian, rgba(10,12,20,0.35), 32, 0.1, 0, 10);");
+        return frame;
     }
 
     private List<Exemple> buildExamplesList() {

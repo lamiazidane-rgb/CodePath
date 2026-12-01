@@ -33,6 +33,7 @@ import java.util.function.Consumer;
 public final class ExerciceFormView extends VBox {
 
     private static final String LEVEL_CSS_PATH = "/css/pages/teacher-level-edit.css";
+    private static final String FORM_CSS_PATH = "/css/pages/teacher-exercise-form.css";
 
     private final CatalogueService catalogue = CatalogueService.getInstance();
     private final Cours course;
@@ -65,7 +66,7 @@ public final class ExerciceFormView extends VBox {
         this.duration = TeacherUi.spinner(1, 600, exercise == null ? 15 : exercise.getDureeMinutes());
         this.maximumScore = TeacherUi.decimalSpinner(1, 1000, exercise == null ? 10 : exercise.getBareme());
 
-        URL css = ExerciceFormView.class.getResource("/css/pages/teacher-exercise-form.css");
+        URL css = ExerciceFormView.class.getResource(FORM_CSS_PATH);
         if (css != null) {
             getStylesheets().add(css.toExternalForm());
         }
@@ -73,11 +74,11 @@ public final class ExerciceFormView extends VBox {
         if (levelCss != null) {
             getStylesheets().add(levelCss.toExternalForm());
         }
-        getStyleClass().addAll("page", "t-page", "ex-form", "lv-root", "lv-modal-wrap", "lv-modal-card");
+        // Carte seule : le fond, le flou et le centrage viennent de FormDialog
+        getStyleClass().addAll("ex-form", "lv-vars", "lv-modal-card");
         setSpacing(16);
         setFillWidth(true);
-        setMaxWidth(Double.MAX_VALUE);
-        setMaxHeight(Double.MAX_VALUE);
+        setMaxWidth(720);
         error.getStyleClass().add("ex-validation-message");
 
         difficulty.getStyleClass().add("t-input");
@@ -456,8 +457,8 @@ public final class ExerciceFormView extends VBox {
                 TeacherUi.label("Correction", "card-title"),
                 TeacherUi.field("Explication de la bonne réponse *", correction));
         VBox form = new VBox(12, promptSection, answerSection, correctionSection, questionError);
-        form.getStyleClass().addAll("ex-dialog-form", "lv-root", "lv-modal-card");
-        URL css = ExerciceFormView.class.getResource("/css/pages/teacher-exercise-form.css");
+        form.getStyleClass().addAll("ex-dialog-form", "lv-vars", "lv-modal-card");
+        URL css = ExerciceFormView.class.getResource(FORM_CSS_PATH);
         if (css != null) {
             form.getStylesheets().add(css.toExternalForm());
         }
@@ -490,8 +491,8 @@ public final class ExerciceFormView extends VBox {
     }
 
     private QuestionExercice questionFromForm(QuestionExercice existing, TextArea prompt,
-                                               TextField[] answerFields, ComboBox<String> correct,
-                                               TextArea correction) {
+                                              TextField[] answerFields, ComboBox<String> correct,
+                                              TextArea correction) {
         if (prompt.getText() == null || prompt.getText().isBlank()) {
             throw new IllegalArgumentException("La consigne de la question est obligatoire.");
         }

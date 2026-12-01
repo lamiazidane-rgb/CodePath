@@ -1,216 +1,206 @@
-.ex-form {
-    -fx-spacing: 16;
+/* ============================================================================
+ * PYLO — Exercices : assistant (2 étapes), sélecteur de cours, dialogue QCM
+ * Violet #8B3DFF · Jaune #FFD65A · Encre #20232C · Canvas #F8F8FA · Bords 5px
+ * Le fond, le flou et le centrage sont gérés par FormDialog : ici, uniquement la carte.
+ * ============================================================================ */
+
+.ex-form,
+.ex-course-picker,
+.ex-dialog-form {
+    -pylo-ink: #20232C;
+    -pylo-ink-2: #2B2F3B;
+    -pylo-white: #FFFFFF;
+    -pylo-primary: #8B3DFF;
+    -pylo-primary-dark: #7028D9;
+    -pylo-primary-soft: #F4ECFF;
+    -pylo-primary-border: #DEC7FF;
+    -pylo-yellow: #FFD65A;
+    -pylo-yellow-soft: #FFF5D6;
+    -pylo-canvas: #F8F8FA;
+    -pylo-hover: #F2F3F6;
+    -pylo-border: #E4E6EC;
+    -pylo-border-strong: #D2D5DF;
+    -pylo-muted: #5F6472;
+    -pylo-subtle: #8B90A0;
+    -pylo-danger: #C9354F;
+    -pylo-danger-soft: #FFF1F2;
+    -pylo-danger-border: #FECDD3;
+
+    -fx-font-family: "Inter", "Segoe UI", sans-serif;
 }
 
-.ex-form .ex-course-context {
-    -fx-background-color: #FFFFFF;
-    -fx-border-color: #E4E6EC;
-    -fx-border-radius: 5;
+/* ======================== CARTE MODALE CENTRÉE ======================== */
+
+.ex-form,
+.ex-course-picker {
+    -fx-background-color: -pylo-white;
+    -fx-border-color: -pylo-border-strong;
+    -fx-border-width: 1;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-padding: 24 26 24 26;
+    -fx-effect: dropshadow(gaussian, rgba(10, 12, 20, 0.35), 32, 0.1, 0, 10);
+}
+
+/* ======================== TYPOGRAPHIE ======================== */
+
+.ex-form .page-title { -fx-text-fill: -pylo-ink; -fx-font-size: 18px; -fx-font-weight: bold; }
+.ex-form .card-title,
+.ex-dialog-form .card-title { -fx-text-fill: -pylo-ink; -fx-font-size: 13px; -fx-font-weight: bold; }
+.ex-form .card-text,
+.ex-dialog-form .card-text { -fx-text-fill: -pylo-muted; -fx-font-size: 12px; }
+.ex-form .t-label,
+.ex-dialog-form .t-label,
+.ex-course-picker .t-label { -fx-text-fill: -pylo-ink; -fx-font-size: 11.5px; -fx-font-weight: bold; }
+
+.ex-kicker { -fx-text-fill: -pylo-primary; -fx-font-size: 10.5px; -fx-font-weight: bold; }
+.ex-course-title { -fx-text-fill: -pylo-ink; -fx-font-size: 14px; -fx-font-weight: bold; }
+.ex-help { -fx-text-fill: -pylo-subtle; -fx-font-size: 11px; }
+.ex-course-caption { -fx-text-fill: -pylo-primary; -fx-font-size: 11px; -fx-font-weight: bold; }
+
+.ex-form .lv-modal-head {
+    -fx-padding: 0 0 14 0;
+    -fx-border-color: transparent transparent -pylo-border transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+/* ======================== CARTES INTERNES ======================== */
+
+.ex-form .ex-form-card,
+.ex-dialog-form .ex-form-card {
+    -fx-background-color: -pylo-canvas;
+    -fx-border-color: -pylo-border;
+    -fx-border-width: 1;
     -fx-background-radius: 5;
-    -fx-padding: 14 18;
-}
-
-.ex-form .ex-kicker {
-    -fx-font-size: 10px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #8B3DFF;
-}
-
-.ex-form .ex-course-title {
-    -fx-font-size: 14.5px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #20232C;
-}
-
-.ex-form .ex-course-caption {
-    -fx-font-size: 11px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #8B3DFF;
-}
-
-.ex-form .ex-help {
-    -fx-font-size: 12px;
-    -fx-text-fill: #5F6472;
-}
-
-.ex-form .ex-form-card {
-    -fx-background-color: #F8F8FA;
-    -fx-background-radius: 5;
-    -fx-border-color: #E4E6EC;
     -fx-border-radius: 5;
     -fx-padding: 16;
 }
 
-.ex-form .t-label {
-    -fx-font-size: 11.5px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #20232C;
-}
-
-.ex-form .ex-step-indicator {
-    -fx-background-color: #FFFFFF;
-    -fx-border-color: #E4E6EC;
-    -fx-border-radius: 5;
+.ex-form .ex-course-context {
+    -fx-background-color: -pylo-primary-soft;
+    -fx-border-color: -pylo-primary-border;
+    -fx-border-width: 1;
     -fx-background-radius: 5;
-    -fx-padding: 12 16;
+    -fx-border-radius: 5;
+    -fx-padding: 12 14 12 14;
 }
 
-.ex-form .ex-step-marker {
+.ex-question-count {
+    -fx-background-color: -pylo-primary-soft;
+    -fx-border-color: -pylo-primary-border;
+    -fx-border-width: 1;
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+    -fx-text-fill: -pylo-primary;
+    -fx-font-size: 10.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 3 8 3 8;
+}
+
+/* ======================== INDICATEUR D'ÉTAPES ======================== */
+
+.ex-step-indicator { -fx-padding: 2 0 2 0; }
+.ex-step-marker {
+    -fx-min-width: 28; -fx-pref-width: 28; -fx-max-width: 28;
+    -fx-min-height: 28; -fx-pref-height: 28; -fx-max-height: 28;
     -fx-alignment: center;
-    -fx-min-width: 30;
-    -fx-pref-width: 30;
-    -fx-max-width: 30;
-    -fx-min-height: 30;
-    -fx-pref-height: 30;
-    -fx-max-height: 30;
-    -fx-background-radius: 5;
-    -fx-font-size: 12px;
-    -fx-font-weight: bold;
-}
-
-.ex-form .ex-step-current {
-    -fx-background-color: #8B3DFF;
-    -fx-text-fill: #FFFFFF;
-}
-
-.ex-form .ex-step-complete {
-    -fx-background-color: #F4ECFF;
-    -fx-text-fill: #7028D9;
-}
-
-.ex-form .ex-step-upcoming {
-    -fx-background-color: #F2F3F6;
-    -fx-text-fill: #5F6472;
-}
-
-.ex-form .ex-step-title {
-    -fx-font-size: 12px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #20232C;
-}
-
-.ex-form .ex-step-subtitle {
-    -fx-font-size: 10px;
-    -fx-text-fill: #8B90A0;
-}
-
-.ex-form .ex-step-connector {
-    -fx-background-radius: 5;
-}
-
-.ex-form .ex-step-connector-done {
-    -fx-background-color: #8B3DFF;
-}
-
-.ex-form .ex-step-connector-upcoming {
-    -fx-background-color: #E4E6EC;
-}
-
-.ex-form .ex-question-count {
-    -fx-background-color: #F4ECFF;
-    -fx-background-radius: 5;
-    -fx-padding: 5 10;
-    -fx-font-size: 11px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #7028D9;
-}
-
-.ex-form .ex-validation-message {
+    -fx-border-width: 1;
     -fx-background-radius: 5;
     -fx-border-radius: 5;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+.ex-step-current  { -fx-background-color: -pylo-primary; -fx-border-color: -pylo-primary; -fx-text-fill: -pylo-white; }
+.ex-step-complete { -fx-background-color: -pylo-primary-soft; -fx-border-color: -pylo-primary-border; -fx-text-fill: -pylo-primary; }
+.ex-step-upcoming { -fx-background-color: -pylo-yellow-soft; -fx-border-color: -pylo-yellow; -fx-text-fill: -pylo-ink; }
+.ex-step-title { -fx-text-fill: -pylo-ink; -fx-font-size: 12.5px; -fx-font-weight: bold; }
+.ex-step-subtitle { -fx-text-fill: -pylo-subtle; -fx-font-size: 11px; }
+.ex-step-connector { -fx-background-radius: 5; }
+.ex-step-connector-done { -fx-background-color: -pylo-primary; }
+.ex-step-connector-upcoming { -fx-background-color: -pylo-border-strong; }
+
+/* ======================== MESSAGES & ACTIONS ======================== */
+
+.ex-validation-message,
+.ex-picker-error {
+    -fx-background-color: -pylo-danger-soft;
+    -fx-border-color: -pylo-danger-border;
     -fx-border-width: 1;
-    -fx-padding: 10 12;
-    -fx-font-size: 12px;
-    -fx-font-weight: bold;
-}
-
-.ex-form .ex-validation-message.t-error {
-    -fx-background-color: #FFF1F2;
-    -fx-border-color: #FECDD3;
-    -fx-text-fill: #C9354F;
-}
-
-.ex-form .ex-validation-message.t-success {
-    -fx-background-color: #F4ECFF;
-    -fx-border-color: #DEC7FF;
-    -fx-text-fill: #7028D9;
-}
-
-.ex-form .page-title {
-    -fx-text-fill: #20232C;
-    -fx-font-size: 18px;
-    -fx-font-weight: bold;
-}
-
-.ex-form .card-text {
-    -fx-text-fill: #5F6472;
-    -fx-font-size: 12px;
-}
-
-.ex-form .t-btn-primary {
-    -fx-background-color: #8B3DFF;
     -fx-background-radius: 5;
-    -fx-border-color: #8B3DFF;
     -fx-border-radius: 5;
+    -fx-text-fill: -pylo-danger;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 9 13 9 13;
+}
+
+.ex-form-actions {
+    -fx-padding: 14 0 0 0;
+    -fx-border-color: -pylo-border transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+/* ======================== BOUTONS (hover jaune PYLO) ======================== */
+
+.ex-form .t-btn-primary,
+.ex-form .t-btn-secondary,
+.ex-course-picker .t-btn-primary,
+.ex-course-picker .t-btn-secondary,
+.ex-dialog-form .t-btn-primary,
+.ex-dialog-form .t-btn-secondary {
     -fx-border-width: 1;
-    -fx-text-fill: #FFFFFF;
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
     -fx-font-size: 12.5px;
     -fx-font-weight: bold;
-    -fx-padding: 8 16;
+    -fx-padding: 8 16 8 16;
     -fx-cursor: hand;
 }
+.ex-form .t-btn-primary,
+.ex-course-picker .t-btn-primary,
+.ex-dialog-form .t-btn-primary {
+    -fx-background-color: -pylo-primary;
+    -fx-border-color: -pylo-primary;
+    -fx-text-fill: -pylo-white;
+}
+.ex-form .t-btn-primary .ikonli-font-icon,
+.ex-course-picker .t-btn-primary .ikonli-font-icon { -fx-icon-color: #FFFFFF; -fx-icon-size: 14; }
+.ex-form .t-btn-secondary,
+.ex-course-picker .t-btn-secondary,
+.ex-dialog-form .t-btn-secondary {
+    -fx-background-color: -pylo-white;
+    -fx-border-color: -pylo-border-strong;
+    -fx-text-fill: -pylo-ink;
+}
+.ex-form .t-btn-secondary .ikonli-font-icon,
+.ex-course-picker .t-btn-secondary .ikonli-font-icon { -fx-icon-color: #5F6472; -fx-icon-size: 14; }
 
 .ex-form .t-btn-primary:hover,
-.ex-form .t-btn-secondary:hover {
-    -fx-background-color: #FFD65A;
-    -fx-border-color: #FFD65A;
-    -fx-text-fill: #20232C;
+.ex-form .t-btn-secondary:hover,
+.ex-course-picker .t-btn-primary:hover,
+.ex-course-picker .t-btn-secondary:hover,
+.ex-dialog-form .t-btn-primary:hover,
+.ex-dialog-form .t-btn-secondary:hover {
+    -fx-background-color: -pylo-yellow;
+    -fx-border-color: -pylo-yellow;
+    -fx-text-fill: -pylo-ink;
 }
+.ex-form .t-btn-primary:hover .ikonli-font-icon,
+.ex-form .t-btn-secondary:hover .ikonli-font-icon,
+.ex-course-picker .t-btn-primary:hover .ikonli-font-icon,
+.ex-course-picker .t-btn-secondary:hover .ikonli-font-icon { -fx-icon-color: #20232C; }
 
-.ex-form .t-btn-primary .ikonli-font-icon {
-    -fx-icon-color: #FFFFFF;
-}
+/* ======================== SÉLECTEUR DE COURS ======================== */
 
-.ex-form .t-btn-primary:hover .ikonli-font-icon {
-    -fx-icon-color: #20232C;
-}
-
-.ex-form .t-btn-secondary {
-    -fx-background-color: #FFFFFF;
-    -fx-background-radius: 5;
-    -fx-border-color: #D2D5DF;
-    -fx-border-radius: 5;
+.ex-picker-title { -fx-text-fill: -pylo-ink; -fx-font-size: 18px; -fx-font-weight: bold; }
+.ex-picker-hint { -fx-text-fill: -pylo-muted; -fx-font-size: 12px; }
+.ex-course-picker .ex-picker-card {
+    -fx-background-color: -pylo-canvas;
+    -fx-border-color: -pylo-border;
     -fx-border-width: 1;
-    -fx-text-fill: #20232C;
-    -fx-font-size: 12.5px;
-    -fx-font-weight: bold;
-    -fx-padding: 8 16;
-    -fx-cursor: hand;
-}
-
-.ex-form .ex-form-actions {
-    -fx-padding: 4 0 0 0;
-}
-
-.ex-dialog-form .card {
     -fx-background-radius: 5;
     -fx-border-radius: 5;
     -fx-padding: 14;
 }
-
-.ex-dialog-form .t-label {
-    -fx-font-size: 11px;
-}
-
-.ex-dialog-form .ex-validation-message {
-    -fx-padding: 8 10;
-}
-
-.ex-dialog-form .ex-validation-message.t-error {
-    -fx-background-color: #FFF1F2;
-    -fx-background-radius: 5;
-    -fx-border-color: #FECDD3;
-    -fx-border-radius: 5;
-    -fx-border-width: 1;
-    -fx-text-fill: #C9354F;
-}
+.ex-picker-card-title { -fx-text-fill: -pylo-primary; -fx-font-size: 10.5px; -fx-font-weight: bold; }
+.ex-picker-summary { -fx-text-fill: -pylo-ink; -fx-font-size: 12.5px; -fx-font-weight: bold; }

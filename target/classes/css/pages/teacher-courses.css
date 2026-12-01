@@ -475,9 +475,11 @@
     -fx-padding: 12;
 }
 
-/* ======================== FORMULAIRE COURS (NEW COURSE 3 SECTIONS) ======================== */
+/* ======================== FORMULAIRES MODALES (COURS · CHAPITRE) ======================== */
 
-.cr-modal-card {
+/* Spécificité doublée (.cr-modal-card.lv-modal-card) pour gagner contre teacher-level-edit.css */
+.cr-modal-card,
+.cr-modal-card.lv-modal-card {
     -fx-background-color: -pylo-white;
     -fx-border-color: -pylo-border-strong;
     -fx-border-width: 1;
@@ -485,19 +487,34 @@
     -fx-border-radius: 10;
     -fx-padding: 24 26 24 26;
     -fx-effect: dropshadow(gaussian, rgba(10, 12, 20, 0.35), 32, 0.1, 0, 10);
+    -fx-font-family: "Inter", "Segoe UI", sans-serif;
 }
+
 .cr-modal-head {
     -fx-padding: 0 0 14 0;
     -fx-border-color: transparent transparent -pylo-border transparent;
     -fx-border-width: 0 0 1 0;
 }
-.cr-modal-title { -fx-text-fill: -pylo-ink; -fx-font-size: 18px; -fx-font-weight: bold; }
+.cr-modal-title,
+.cr-modal-card .lv-modal-title {
+    -fx-text-fill: -pylo-ink;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
 .cr-modal-footer {
     -fx-padding: 14 0 0 0;
     -fx-border-color: -pylo-border transparent transparent transparent;
     -fx-border-width: 1 0 0 0;
 }
 
+/* Textes par défaut dans la carte */
+.cr-modal-card .label { -fx-text-fill: -pylo-ink; }
+.cr-modal-card .cr-muted { -fx-text-fill: -pylo-muted; }
+.cr-modal-card .cr-subtle { -fx-text-fill: -pylo-subtle; }
+.cr-modal-card .pylo-field-label { -fx-text-fill: -pylo-ink; -fx-font-size: 11.5px; -fx-font-weight: bold; }
+.cr-modal-card .pylo-required { -fx-text-fill: -pylo-primary; }
+
+/* Boîtes internes (image de couverture, niveau, aperçu…) */
 .cr-form-box {
     -fx-background-color: -pylo-canvas;
     -fx-border-color: -pylo-border;
@@ -506,6 +523,9 @@
     -fx-border-radius: 5;
     -fx-padding: 16;
 }
+.cr-modal-card .cr-form-box .label { -fx-text-fill: -pylo-ink; }
+
+/* Puces de préréglage */
 .cr-preset-chip {
     -fx-background-color: -pylo-white;
     -fx-border-color: -pylo-border;
@@ -519,6 +539,48 @@
     -fx-cursor: hand;
 }
 .cr-preset-chip:hover { -fx-border-color: -pylo-primary; -fx-text-fill: -pylo-primary; }
+
+/* Champs : garantis dans la carte même si lv-modal-card redéfinit les contrôles */
+.cr-modal-card .text-field.pylo-input,
+.cr-modal-card .text-area.pylo-input,
+.cr-modal-card .spinner.pylo-input,
+.cr-modal-card .combo-box.pylo-select {
+    -fx-background-color: -pylo-canvas;
+    -fx-border-color: -pylo-border-strong;
+    -fx-border-width: 1;
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+    -fx-text-fill: -pylo-ink;
+    -fx-prompt-text-fill: -pylo-subtle;
+    -fx-font-size: 12.5px;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+.cr-modal-card .text-field.pylo-input:focused,
+.cr-modal-card .text-area.pylo-input:focused,
+.cr-modal-card .spinner.pylo-input:focused,
+.cr-modal-card .combo-box.pylo-select:focused,
+.cr-modal-card .combo-box.pylo-select:showing {
+    -fx-background-color: -pylo-white;
+    -fx-border-color: -pylo-primary;
+    -fx-effect: dropshadow(gaussian, rgba(139, 61, 255, 0.22), 6, 0, 0, 0);
+}
+.cr-modal-card .text-field.pylo-input.cr-error,
+.cr-modal-card .text-area.pylo-input.cr-error,
+.cr-modal-card .spinner.pylo-input.cr-error,
+.cr-modal-card .combo-box.pylo-select.cr-error {
+    -fx-border-color: -pylo-danger;
+    -fx-background-color: -pylo-danger-soft;
+}
+
+/* Zone de texte : fond interne transparent, sinon un cadre blanc apparaît dans le champ */
+.cr-modal-card .text-area.pylo-input .scroll-pane,
+.cr-modal-card .text-area.pylo-input .scroll-pane .viewport,
+.cr-modal-card .text-area.pylo-input .scroll-pane .content { -fx-background-color: transparent; }
+
+/* Bannières dans la carte */
+.cr-modal-card .cr-info-banner,
+.cr-modal-card .cr-error-banner { -fx-max-width: infinity; }
 
 /* ======================== CHAMPS PYLO (.pylo-input / .pylo-select) ======================== */
 

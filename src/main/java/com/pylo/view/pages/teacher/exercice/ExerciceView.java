@@ -5,6 +5,7 @@ import com.pylo.domain.learning.Exercice;
 import com.pylo.service.CatalogueService;
 import com.pylo.view.pages.teacher.common.DataTable;
 import com.pylo.view.pages.teacher.common.DataTable.Column;
+import com.pylo.view.pages.teacher.common.FormDialog;
 import com.pylo.view.pages.teacher.common.TeacherPage;
 import com.pylo.view.pages.teacher.common.TeacherUi;
 import javafx.geometry.Pos;
@@ -25,20 +26,26 @@ public class ExerciceView extends TeacherPage {
 
     private static final String CSS_PATH = "/css/pages/teacher-exercises.css";
     private static final String LEVEL_CSS_PATH = "/css/pages/teacher-level-edit.css";
+    private static final String FORM_CSS_PATH = "/css/pages/teacher-exercise-form.css";
     private final CatalogueService catalogue = CatalogueService.getInstance();
     private Cours selectedCourse;
 
     public ExerciceView() {
-        URL css = ExerciceView.class.getResource(CSS_PATH);
-        if (css != null) {
-            getStylesheets().add(css.toExternalForm());
-        }
-        URL levelCss = ExerciceView.class.getResource(LEVEL_CSS_PATH);
-        if (levelCss != null) {
-            getStylesheets().add(levelCss.toExternalForm());
-        }
+        addStylesheet(this, CSS_PATH);
+        addStylesheet(this, LEVEL_CSS_PATH);
         getStyleClass().addAll("ex-management-page", "lv-root");
         showList();
+    }
+
+    private static void addStylesheet(Node node, String path) {
+        URL css = ExerciceView.class.getResource(path);
+        if (css != null) {
+            String url = css.toExternalForm();
+            if (node instanceof javafx.scene.layout.Region region
+                    && !region.getStylesheets().contains(url)) {
+                region.getStylesheets().add(url);
+            }
+        }
     }
 
     @Override
@@ -183,7 +190,7 @@ public class ExerciceView extends TeacherPage {
     private HBox actions(Exercice exercise) {
         HBox buttons = new HBox(5);
         buttons.getChildren().addAll(
-                iconButton("fth-edit-2", "Modifier", () -> openForm(exercise.getCours(), exercise)),
+                iconButton("fth-edit-2", "Modifier", () -> openForm(exercise.getCours(), exercise, null)),
                 iconButton(exercise.isPublie() ? "fth-eye-off" : "fth-upload-cloud",
                         exercise.isPublie() ? "Repasser en brouillon" : "Publier",
                         () -> changePublication(exercise)),
@@ -193,6 +200,12 @@ public class ExerciceView extends TeacherPage {
 
     private Node iconButton(String icon, String tooltip, Runnable action) {
         return TeacherUi.iconButton(icon, tooltip, "Supprimer".equals(tooltip), action);
+    }
+
+    /* ===================== FENÊTRES MODALES CENTRÉES ===================== */
+
+    private boolean canUseDialog() {
+        return getScene() != null && getScene().getWindow() != null;
     }
 
     private void chooseCourse(List<Cours> courses) {
@@ -227,30 +240,41 @@ public class ExerciceView extends TeacherPage {
                 TeacherUi.label("Cours sélectionné", "ex-picker-card-title"),
                 selection);
         selectionCard.getStyleClass().add("ex-picker-card");
+
+        FormDialog[] ref = new FormDialog[1];
         VBox form = new VBox(14,
                 TeacherUi.label("Où ajouter cet exercice ?", "ex-picker-title"),
                 TeacherUi.label("Choisissez le cours auquel cet exercice sera rattaché.", "ex-picker-hint"),
                 TeacherUi.field("Cours *", course),
                 selectionCard,
                 error,
-                pickerActions(course, error));
-        form.getStyleClass().addAll("ex-course-picker", "lv-root", "lv-modal-card");
-        URL css = ExerciceView.class.getResource(CSS_PATH);
-        if (css != null) {
-            form.getStylesheets().add(css.toExternalForm());
-        }
-        URL levelCss = ExerciceView.class.getResource(LEVEL_CSS_PATH);
-        if (levelCss != null) {
-            form.getStylesheets().add(levelCss.toExternalForm());
+                pickerActions(course, error, ref));
+        form.getStyleClass().addAll("ex-course-picker", "lv-vars", "lv-modal-card");
+        for (String path : new String[]{CSS_PATH, LEVEL_CSS_PATH, FORM_CSS_PATH}) {
+            URL css = ExerciceView.class.getResource(path);
+            if (css != null) {
+                form.getStylesheets().add(css.toExternalForm());
+            }
         }
         form.setPrefWidth(460);
-        showModal(form);
+
+        if (canUseDialog()) {
+            ref[0] = FormDialog.show(this, form, 460);
+        } else {
+            showModal(form);
+        }
     }
 
-    private HBox pickerActions(ComboBox<Cours> course, Label error) {
+    private HBox pickerActions(ComboBox<Cours> course, Label error, FormDialog[] ref) {
         Button cancel = new Button("Annuler");
         cancel.getStyleClass().add("t-btn-secondary");
-        cancel.setOnAction(event -> closeModal());
+        cancel.setOnAction(event -> {
+            if (ref[0] != null) {
+                ref[0].close();
+            } else {
+                closeModal();
+            }
+        });
 
         Button continueButton = TeacherUi.primaryButton("Continuer", "fth-arrow-right", () -> {
             if (course.getValue() == null) {
@@ -258,7 +282,8 @@ public class ExerciceView extends TeacherPage {
                 course.requestFocus();
                 return;
             }
-            openForm(course.getValue(), null);
+            // Même fenêtre : le sélecteur devient le formulaire
+            openForm(course.getValue(), null, ref[0]);
         });
         HBox actions = new HBox(8, cancel, continueButton);
         actions.setAlignment(Pos.CENTER_RIGHT);
@@ -275,9 +300,28 @@ public class ExerciceView extends TeacherPage {
                 + " · " + catalogue.findExercices(course).size() + " exercice(s) déjà associé(s)";
     }
 
-    private void openForm(Cours course, Exercice exercise) {
-        showModal(new ExerciceFormView(course, exercise, this::showList,
-                message -> showList(message, false)));
+    private void openForm(Cours course, Exercice exercise, FormDialog reuse) {
+        FormDialog[] ref = {reuse};
+        Runnable close = () -> {
+            if (ref[0] != null) {
+                ref[0].close();
+            } else {
+                showList();
+            }
+        };
+        ExerciceFormView form = new ExerciceFormView(course, exercise, close, message -> {
+            showList(message, false);      // la liste se rafraîchit derrière…
+            if (ref[0] != null) {
+                ref[0].close();            // …pendant que la fenêtre disparaît en fondu
+            }
+        });
+        if (ref[0] != null) {
+            ref[0].swap(form, 720);
+        } else if (canUseDialog()) {
+            ref[0] = FormDialog.show(this, form, 720);
+        } else {
+            showModal(form);
+        }
     }
 
     private void changePublication(Exercice exercise) {
