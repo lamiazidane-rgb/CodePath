@@ -62,7 +62,7 @@ public class Niveau {
     public boolean estValide() {
         return nom != null && !nom.isBlank()
                 && !cours.isEmpty()
-                && !exercices.isEmpty()
+                && !getExercices().isEmpty()
                 && test != null
                 && seuilReussite > 0 && seuilReussite <= 100
                 && dateDebut != null && dateFin != null && !dateFin.isBefore(dateDebut);
@@ -86,6 +86,9 @@ public class Niveau {
 
     public void ajouterExercice(Exercice e) {
         Objects.requireNonNull(e, "L'exercice est obligatoire.");
+        if (e.getCours() != null) {
+            e.getCours().retirerExercice(e);
+        }
         if (!exercices.contains(e)) {
             exercices.add(e);
             e.setNiveau(this);
@@ -93,6 +96,10 @@ public class Niveau {
     }
 
     public void retirerExercice(Exercice e) {
+        if (e.getCours() != null) {
+            e.getCours().retirerExercice(e);
+            return;
+        }
         if (exercices.remove(e)) {
             e.setNiveau(null);
         }
@@ -126,7 +133,17 @@ public class Niveau {
     public double getSeuilReussite() { return seuilReussite; }
     public int getDuree() { return duree; }
     public List<Cours> getCours() { return Collections.unmodifiableList(cours); }
-    public List<Exercice> getExercices() { return Collections.unmodifiableList(exercices); }
+    public List<Exercice> getExercices() {
+        List<Exercice> all = new ArrayList<>(exercices);
+        for (Cours course : cours) {
+            for (Exercice exercise : course.getExercices()) {
+                if (!all.contains(exercise)) {
+                    all.add(exercise);
+                }
+            }
+        }
+        return Collections.unmodifiableList(all);
+    }
     public Test getTest() { return test; }
     public Enseignant getEnseignant() { return enseignant; }
 

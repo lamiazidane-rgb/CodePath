@@ -539,3 +539,31 @@
     -fx-border-color: #7964D8;
     -fx-text-fill: #FFFFFF;
 }
+
+/* La landing page reprend les constantes du dashboard enseignant. */
+.hp-root {
+    -fx-font-family: "Inter", "Segoe UI", sans-serif;
+}
+.hp-btn-login,
+.hp-pill-primary,
+.hp-pill-dark {
+    -fx-background-color: #8B3DFF;
+}
+.hp-btn-login:hover,
+.hp-pill-primary:hover,
+.hp-pill-dark:hover {
+    -fx-background-color: #7028D9;
+}
+.hp-h1,
+.hp-h2,
+.hp-h2-left,
+.hp-foot-title {
+    -fx-text-fill: #20232C;
+}
+.hp-h1-accent,
+.hp-step-col:step-on .hp-step-title {
+    -fx-text-fill: #8B3DFF;
+}
+.hp-band-hero {
+    -fx-background-color: linear-gradient(to bottom, #FFFFFF 0%, #F8F8FA 100%);
+}

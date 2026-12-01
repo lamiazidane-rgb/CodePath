@@ -4,7 +4,11 @@ import com.pylo.view.pages.learner.LearnerAssessmentResultPage;
 import com.pylo.view.pages.learner.LearnerAssessmentTestPage;
 import com.pylo.view.pages.learner.LearnerCoursePage;
 import com.pylo.view.pages.learner.LearnerDashboardPage;
+<<<<<<< HEAD
 import com.pylo.view.pages.learner.LearnerStationPage;
+=======
+import com.pylo.view.pages.admin.AdminDashboardPage;
+>>>>>>> origin/main
 import com.pylo.view.pages.teacher.cours.CoursView;
 import com.pylo.view.pages.teacher.dashboard.DashboardView;
 import com.pylo.view.pages.teacher.exercice.ExerciceView;
@@ -45,7 +49,7 @@ public final class PageRegistry {
         register(Role.TEACHER, Route.TESTS_MANAGEMENT, TestView::new);
 
         // ======== ADMINISTRATEUR ========
-        // register(Role.ADMIN, Route.USERS_MANAGEMENT, UsersManagementPage::new);
+        register(Role.ADMIN, Route.DASHBOARD, AdminDashboardPage::new);
     }
 
     private PageRegistry() {}

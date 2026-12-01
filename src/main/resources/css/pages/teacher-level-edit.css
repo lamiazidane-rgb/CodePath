@@ -1,359 +1,898 @@
-/*
- * PYLO - Formulaire de niveau (création / modification)
- * Page : NiveauFormView
- * Chargé par la vue : /css/pages/teacher-level-edit.css
+/* ============================================================================
+ * PYLO — Gestion des Niveaux, Formulaire & Calendrier (CSS JavaFX unique)
+ * Fidèle au prototype HTML : Violet #8B3DFF · Jaune #FFD65A · Encre #20232C
+ * Règle stricte PYLO : rayons de bordure 5px partout.
  *
- * Ce fichier est autonome : il définit ses propres variables (-le-*) et ne dépend
- * plus de theme.css. (L'ancienne version commençait par des caractères parasites
- * « zaq » avant le premier commentaire, ce qui pouvait casser la première règle.)
- *
- * SOMMAIRE
- *   1. Variables et page
- *   2. En-tête (fil d'Ariane, titre)
- *   3. Cartes
- *   4. Objectifs pédagogiques
- *   5. Contenu associé
- *   6. Panneau latéral : publication, prérequis, cases à cocher
- *   7. Alerte
- *   8. Barre d'actions
- */
+ * .lv-root = page (avec fond, défini en fin de fichier)
+ * .lv-vars = variables de charte SANS fond (fenêtre modale du formulaire)
+ * ============================================================================ */
 
-/* ==========================================================================
-   1. VARIABLES ET PAGE
-   ========================================================================== */
+.lv-root,
+.lv-vars {
+    -pylo-ink: #20232C;
+    -pylo-ink-2: #2B2F3B;
+    -pylo-white: #FFFFFF;
+    -pylo-primary: #8B3DFF;
+    -pylo-primary-dark: #7028D9;
+    -pylo-primary-soft: #F4ECFF;
+    -pylo-primary-border: #DEC7FF;
+    -pylo-yellow: #FFD65A;
+    -pylo-yellow-soft: #FFF5D6;
+    -pylo-canvas: #F8F8FA;
+    -pylo-hover: #F2F3F6;
+    -pylo-border: #E4E6EC;
+    -pylo-border-strong: #D2D5DF;
+    -pylo-muted: #5F6472;
+    -pylo-subtle: #8B90A0;
+    -pylo-danger: #C9354F;
+    -pylo-danger-soft: #FFF1F2;
+    -pylo-danger-border: #FECDD3;
 
-.le-root {
-    -le-primary: #6C3CE9;
-    -le-primary-hover: #572BC7;
-    -le-primary-dark: #24104F;
-    -le-soft: #F0EBFF;
-    -le-soft-strong: #E4DAFF;
-    -le-surface: #FFFFFF;
-    -le-text: #30264B;
-    -le-muted: #817A91;
-    -le-border: #E8E3F1;
-    -le-border-soft: #EEEAF4;
-
-    -le-green: #278252;
-    -le-green-soft: #E6F5EC;
-    -le-blue: #3B6FD8;
-    -le-orange: #B7791F;
-    -le-rose: #D95775;
-
-    -le-warn-bg: #FFF7D6;
-    -le-warn-border: #F0E0A0;
-    -le-warn-text: #8A6A12;
+    -fx-font-family: "Inter", "Segoe UI", sans-serif;
 }
 
-/*
- * La page enseignant a un padding de 28 32 36 32 ; la barre d'actions déborde
- * avec des marges négatives (-28 / -30) : on garde donc le padding d'origine ici.
- */
-.page.t-page.le-root {
-    -fx-padding: 24 28 30 28;
-}
+.lv-container { -fx-padding: 28 32 36 32; }
 
-/* ==========================================================================
-   2. EN-TÊTE
-   ========================================================================== */
+/* ======================== EN-TÊTE ÉDITORIAL ======================== */
 
-.le-breadcrumb {
-    -fx-text-fill: -le-muted;
-    -fx-font-size: 11px;
-}
-
-.le-title {
-    -fx-text-fill: -le-primary-dark;
-    -fx-font-size: 26px;
-    -fx-font-weight: bold;
-}
-
-.le-subtitle {
-    -fx-text-fill: -le-muted;
-    -fx-font-size: 12.5px;
-}
-
-/* ==========================================================================
-   3. CARTES
-   ========================================================================== */
-
-.le-card {
-    -fx-background-color: -le-surface;
-    -fx-background-radius: 14;
-    -fx-border-color: -le-border;
-    -fx-border-radius: 14;
-    -fx-border-width: 1;
-    -fx-padding: 20 22;
-    -fx-effect: dropshadow(gaussian, rgba(79, 40, 135, 0.06), 14, 0, 0, 3);
-}
-
-.le-card:hover {
-    -fx-border-color: #D9CDF7;
-    -fx-effect: dropshadow(gaussian, rgba(108, 60, 233, 0.12), 18, 0, 0, 5);
-}
-
-.le-card-icon {
-    -fx-icon-color: -le-primary;
-    -fx-icon-size: 19px;
-}
-
-.le-card-title {
-    -fx-text-fill: -le-text;
-    -fx-font-size: 14.5px;
-    -fx-font-weight: bold;
-}
-
-.le-card-sub {
-    -fx-text-fill: -le-muted;
-    -fx-font-size: 11px;
-}
-
-.le-hint {
-    -fx-text-fill: -le-muted;
-    -fx-font-size: 12px;
-    -fx-background-color: #FAF8FF;
-    -fx-background-radius: 10;
-    -fx-border-color: #E5DEF6;
-    -fx-border-style: segments(5, 4);
-    -fx-border-radius: 10;
-    -fx-padding: 14 16;
-}
-
-/* ==========================================================================
-   4. OBJECTIFS PÉDAGOGIQUES
-   ========================================================================== */
-
-.le-objective-row {
-    -fx-background-color: #FAF8FF;
-    -fx-background-radius: 10;
-    -fx-border-color: -le-border-soft;
-    -fx-border-radius: 10;
-    -fx-border-width: 1;
-    -fx-padding: 6 8 6 10;
-}
-
-.le-objective-row:hover {
-    -fx-background-color: #F6F2FF;
-    -fx-border-color: #CFC2F5;
-}
-
-.le-drag-icon {
-    -fx-icon-color: #B8AFCB;
-    -fx-icon-size: 15px;
-}
-
-.le-objective-row:hover .le-drag-icon {
-    -fx-icon-color: -le-primary;
-}
-
-/* Le champ du milieu se fond dans la ligne tant qu'il n'est pas actif */
-.le-objective-row .text-field {
-    -fx-background-color: transparent;
-    -fx-border-color: transparent;
-    -fx-effect: none;
-}
-
-.le-objective-row .text-field:focused {
-    -fx-background-color: white;
-    -fx-border-color: -le-primary;
-}
-
-.le-add-button {
-    -fx-background-color: -le-surface;
-    -fx-background-radius: 10;
-    -fx-border-color: -le-primary;
-    -fx-border-radius: 10;
-    -fx-border-width: 1.2;
-    -fx-text-fill: -le-primary;
-    -fx-font-size: 11.5px;
-    -fx-font-weight: bold;
-    -fx-padding: 7 15;
-    -fx-cursor: hand;
-}
-
-.le-add-button:hover {
-    -fx-background-color: -le-primary;
-    -fx-text-fill: white;
-}
-
-.le-add-button:pressed {
-    -fx-background-color: -le-primary-hover;
-    -fx-text-fill: white;
-}
-
-/* ==========================================================================
-   5. CONTENU ASSOCIÉ
-   ========================================================================== */
-
-.le-content-row {
-    -fx-padding: 12 8;
-    -fx-background-radius: 10;
-    -fx-border-color: transparent transparent -le-border-soft transparent;
+.lv-header {
+    -fx-padding: 0 0 22 0;
+    -fx-border-color: transparent transparent -pylo-border transparent;
     -fx-border-width: 0 0 1 0;
 }
 
-.le-content-row:hover {
-    -fx-background-color: #FAF8FF;
+.lv-title { -fx-text-fill: -pylo-ink; -fx-font-size: 26px; -fx-font-weight: bold; }
+.lv-subtitle { -fx-text-fill: -pylo-muted; -fx-font-size: 13.5px; }
+
+.lv-total-box {
+    -fx-background-color: -pylo-white;
+    -fx-border-color: -pylo-border;
+    -fx-border-width: 1;
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+    -fx-padding: 8 12 8 12;
+}
+.lv-total-label { -fx-text-fill: -pylo-muted; -fx-font-size: 12px; -fx-font-weight: bold; }
+.lv-total-sep { -fx-text-fill: -pylo-border-strong; -fx-font-size: 12px; }
+.lv-total-value { -fx-text-fill: -pylo-ink; -fx-font-size: 12px; -fx-font-weight: bold; }
+
+/* ======================== BOUTONS PYLO (HOVER JAUNE #FFD65A) ======================== */
+
+.btn-primary,
+.btn-dark,
+.btn-secondary {
+    -fx-border-width: 1;
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
 }
 
-.le-thumb {
-    -fx-background-radius: 10;
-    -fx-min-width: 48;
-    -fx-min-height: 42;
-    -fx-pref-width: 48;
-    -fx-pref-height: 42;
-    -fx-max-width: 48;
-    -fx-max-height: 42;
+.btn-primary {
+    -fx-background-color: -pylo-primary;
+    -fx-border-color: -pylo-primary;
+    -fx-text-fill: -pylo-white;
+}
+.btn-primary .ikonli-font-icon { -fx-icon-color: #FFFFFF; -fx-icon-size: 14; }
+.btn-primary:hover {
+    -fx-background-color: -pylo-yellow;
+    -fx-border-color: -pylo-yellow;
+    -fx-text-fill: -pylo-ink;
+}
+.btn-primary:hover .ikonli-font-icon { -fx-icon-color: #20232C; }
+
+.btn-dark {
+    -fx-background-color: -pylo-ink;
+    -fx-border-color: -pylo-ink;
+    -fx-text-fill: -pylo-white;
+}
+.btn-dark .ikonli-font-icon { -fx-icon-color: #FFFFFF; -fx-icon-size: 14; }
+.btn-dark:hover {
+    -fx-background-color: -pylo-yellow;
+    -fx-border-color: -pylo-yellow;
+    -fx-text-fill: -pylo-ink;
+}
+.btn-dark:hover .ikonli-font-icon { -fx-icon-color: #20232C; }
+
+.btn-secondary {
+    -fx-background-color: -pylo-white;
+    -fx-border-color: -pylo-border-strong;
+    -fx-text-fill: -pylo-ink;
+}
+.btn-secondary .ikonli-font-icon { -fx-icon-color: #5F6472; -fx-icon-size: 14; }
+.btn-secondary:hover {
+    -fx-background-color: -pylo-yellow;
+    -fx-border-color: -pylo-yellow;
+    -fx-text-fill: -pylo-ink;
+}
+.btn-secondary:hover .ikonli-font-icon { -fx-icon-color: #20232C; }
+
+/* ======================== BARRE DE FILTRES ======================== */
+
+.filter-pill {
+    -fx-background-color: -pylo-white;
+    -fx-text-fill: -pylo-muted;
+    -fx-border-color: -pylo-border;
+    -fx-border-width: 1;
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 6 12 6 12;
+    -fx-cursor: hand;
+}
+.filter-pill:hover {
+    -fx-border-color: -pylo-primary;
+    -fx-text-fill: -pylo-primary;
+}
+.filter-pill.active {
+    -fx-background-color: -pylo-primary;
+    -fx-border-color: -pylo-primary;
+    -fx-text-fill: -pylo-white;
+}
+
+.lv-summary { -fx-text-fill: -pylo-muted; -fx-font-size: 11.5px; -fx-font-weight: bold; }
+.lv-hint-sep { -fx-text-fill: -pylo-border; -fx-font-size: 12px; }
+.lv-hint { -fx-text-fill: -pylo-subtle; -fx-font-size: 11.5px; }
+.lv-hint-icon { -fx-icon-color: #8B3DFF; -fx-icon-size: 13; }
+
+/* ======================== LIGNES DE NIVEAUX (.level-row) ======================== */
+
+.level-row {
+    -fx-background-color: -pylo-white;
+    -fx-border-color: -pylo-border;
+    -fx-border-width: 1;
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+    -fx-padding: 15 20 15 16;
+}
+.level-row:hover {
+    -fx-border-color: -pylo-primary;
+    -fx-effect: dropshadow(gaussian, rgba(139, 61, 255, 0.08), 8, 0, 0, 2);
+}
+.level-row.dragging {
+    -fx-opacity: 0.55;
+    -fx-background-color: -pylo-primary-soft;
+    -fx-border-color: -pylo-primary;
+    -fx-border-width: 1.5;
+    -fx-border-style: segments(5, 4);
+}
+.level-row.drag-over {
+    -fx-border-color: -pylo-primary -pylo-border -pylo-border -pylo-border;
+    -fx-border-width: 2.5 1 1 1;
+}
+
+.lv-drag-icon { -fx-icon-color: #D2D5DF; -fx-icon-size: 15; }
+.level-row:hover .lv-drag-icon { -fx-icon-color: #8B3DFF; }
+
+.lv-move-btn {
+    -fx-background-color: transparent;
+    -fx-background-radius: 5;
+    -fx-padding: 1 2 1 2;
+    -fx-cursor: hand;
+}
+.lv-move-btn .ikonli-font-icon { -fx-icon-color: #8B90A0; -fx-icon-size: 11; }
+.lv-move-btn:hover .ikonli-font-icon { -fx-icon-color: #8B3DFF; }
+.lv-move-btn:disabled { -fx-opacity: 0.2; }
+
+/* Carré numéroté 40x40 bordé (01, 02, 03) */
+.lv-step-box {
+    -fx-min-width: 40; -fx-pref-width: 40; -fx-max-width: 40;
+    -fx-min-height: 40; -fx-pref-height: 40; -fx-max-height: 40;
     -fx-alignment: center;
-}
-
-.le-thumb.tone-violet { -fx-background-color: linear-gradient(to bottom right, #EEE6FC, #DCCFF7); }
-.le-thumb.tone-blue   { -fx-background-color: linear-gradient(to bottom right, #E6F0FD, #D2E3FA); }
-.le-thumb.tone-orange { -fx-background-color: linear-gradient(to bottom right, #FFF1D6, #FFE2AE); }
-.le-thumb.tone-rose   { -fx-background-color: linear-gradient(to bottom right, #FDE7EC, #F9CFD9); }
-
-.le-thumb-icon { -fx-icon-size: 18px; }
-.le-thumb.tone-violet .le-thumb-icon { -fx-icon-color: -le-primary; }
-.le-thumb.tone-blue .le-thumb-icon   { -fx-icon-color: -le-blue; }
-.le-thumb.tone-orange .le-thumb-icon { -fx-icon-color: -le-orange; }
-.le-thumb.tone-rose .le-thumb-icon   { -fx-icon-color: -le-rose; }
-
-.le-row-title {
-    -fx-text-fill: -le-text;
-    -fx-font-size: 13px;
+    -fx-border-width: 1;
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+    -fx-font-size: 12px;
     -fx-font-weight: bold;
 }
-
-.le-row-sub {
-    -fx-text-fill: -le-muted;
-    -fx-font-size: 11px;
+.lv-step-pub {
+    -fx-background-color: -pylo-primary-soft;
+    -fx-text-fill: -pylo-primary;
+    -fx-border-color: -pylo-primary-border;
+}
+.lv-step-draft {
+    -fx-background-color: -pylo-yellow-soft;
+    -fx-text-fill: -pylo-ink;
+    -fx-border-color: -pylo-yellow;
 }
 
-.le-chip {
-    -fx-background-radius: 20;
-    -fx-padding: 4 11;
+.lv-row-copy { -fx-cursor: hand; }
+.lv-row-title { -fx-text-fill: -pylo-ink; -fx-font-size: 14.5px; -fx-font-weight: bold; }
+.level-row:hover .lv-row-title { -fx-text-fill: -pylo-primary; }
+.lv-row-date { -fx-text-fill: -pylo-subtle; -fx-font-size: 11px; }
+.lv-row-desc { -fx-text-fill: -pylo-muted; -fx-font-size: 12.5px; }
+
+/* Pilules droites : N cours, X ex. · Y test, Publié/Brouillon */
+.lv-pill-btn {
+    -fx-background-color: -pylo-canvas;
+    -fx-text-fill: -pylo-ink;
+    -fx-border-color: -pylo-border;
+    -fx-border-width: 1;
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 6 10 6 10;
+    -fx-cursor: hand;
+}
+.lv-pill-btn-muted { -fx-text-fill: -pylo-muted; }
+.lv-pill-btn:hover {
+    -fx-background-color: -pylo-primary-soft;
+    -fx-border-color: -pylo-primary-border;
+    -fx-text-fill: -pylo-primary;
+}
+
+.lv-status-pill {
+    -fx-border-width: 1;
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 6 10 6 10;
+}
+.lv-status-pub {
+    -fx-background-color: -pylo-primary-soft;
+    -fx-text-fill: -pylo-primary;
+    -fx-border-color: -pylo-primary-border;
+}
+.lv-status-draft {
+    -fx-background-color: -pylo-yellow-soft;
+    -fx-text-fill: -pylo-ink;
+    -fx-border-color: -pylo-yellow;
+}
+
+.lv-actions-sep {
+    -fx-padding: 0 0 0 6;
+    -fx-border-color: transparent transparent transparent -pylo-border;
+    -fx-border-width: 0 0 0 1;
+}
+
+.lv-icon-btn {
+    -fx-background-color: transparent;
+    -fx-background-radius: 5;
+    -fx-min-width: 32; -fx-pref-width: 32; -fx-max-width: 32;
+    -fx-min-height: 32; -fx-pref-height: 32; -fx-max-height: 32;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+.lv-icon-btn .ikonli-font-icon { -fx-icon-color: #5F6472; -fx-icon-size: 14; }
+.lv-icon-btn:hover { -fx-background-color: -pylo-primary-soft; }
+.lv-icon-btn:hover .ikonli-font-icon { -fx-icon-color: #8B3DFF; }
+.lv-icon-btn-del:hover { -fx-background-color: -pylo-hover; }
+.lv-icon-btn-del:hover .ikonli-font-icon { -fx-icon-color: #20232C; }
+
+/* Bouton pied de liste pointillé */
+.lv-quick-add {
+    -fx-background-color: rgba(255, 255, 255, 0.72);
+    -fx-border-color: -pylo-border-strong;
+    -fx-border-width: 1.2;
+    -fx-border-style: segments(5, 4);
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+    -fx-text-fill: -pylo-muted;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 12 16 12 16;
+    -fx-cursor: hand;
+}
+.lv-quick-add .ikonli-font-icon { -fx-icon-color: #8B3DFF; -fx-icon-size: 14; }
+.lv-quick-add:hover {
+    -fx-background-color: -pylo-white;
+    -fx-border-color: -pylo-primary;
+    -fx-text-fill: -pylo-primary;
+}
+
+/* ======================== CARTES & CURRICULUM ======================== */
+
+.pylo-card {
+    -fx-background-color: -pylo-white;
+    -fx-border-color: -pylo-border;
+    -fx-border-width: 1;
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+}
+
+.lv-breadcrumb-link {
+    -fx-background-color: transparent;
+    -fx-text-fill: -pylo-ink;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+.lv-breadcrumb-link:hover { -fx-text-fill: -pylo-primary; }
+.lv-breadcrumb-sep { -fx-text-fill: -pylo-border-strong; -fx-font-size: 12px; }
+.lv-breadcrumb-cur { -fx-text-fill: -pylo-subtle; -fx-font-size: 12px; -fx-font-weight: bold; }
+
+.lv-section-head {
+    -fx-padding: 14 20 14 20;
+    -fx-border-color: transparent transparent -pylo-border transparent;
+    -fx-border-width: 0 0 1 0;
+}
+.lv-section-title { -fx-text-fill: -pylo-ink; -fx-font-size: 15.5px; -fx-font-weight: bold; }
+
+.lv-lesson-row {
+    -fx-background-color: -pylo-white;
+    -fx-padding: 13 20 13 20;
+    -fx-border-color: transparent transparent -pylo-border transparent;
+    -fx-border-width: 0 0 1 0;
+}
+.lv-lesson-row:hover { -fx-background-color: -pylo-canvas; }
+.lv-lesson-row-last { -fx-border-width: 0; }
+
+.lv-lesson-icon {
+    -fx-background-color: -pylo-primary;
+    -fx-background-radius: 5;
+    -fx-min-width: 36; -fx-pref-width: 36;
+    -fx-min-height: 36; -fx-pref-height: 36;
+}
+.lv-lesson-icon .ikonli-font-icon { -fx-icon-color: #FFFFFF; -fx-icon-size: 15; }
+.lv-lesson-icon-muted { -fx-background-color: -pylo-muted; }
+.lv-lesson-title { -fx-text-fill: -pylo-ink; -fx-font-size: 13.5px; -fx-font-weight: bold; }
+.lv-lesson-meta { -fx-text-fill: -pylo-subtle; -fx-font-size: 11.5px; }
+
+/* ======================== FORMULAIRE CENTRÉ (MODALE PROTOTYPE) ======================== */
+
+.lv-modal-wrap {
+    -fx-padding: 36 24 40 24;
+}
+
+.lv-modal-card {
+    -fx-background-color: -pylo-white;
+    -fx-border-color: -pylo-border-strong;
+    -fx-border-width: 1;
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+    -fx-padding: 24 28 24 28;
+    -fx-effect: dropshadow(gaussian, rgba(32, 35, 44, 0.08), 18, 0, 0, 6);
+}
+
+/* Carte affichée dans la fenêtre modale (fond sombre) : coins 10px + ombre nette */
+.lv-vars .lv-modal-card {
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-effect: dropshadow(gaussian, rgba(10, 12, 20, 0.35), 32, 0.1, 0, 10);
+}
+
+.lv-modal-head {
+    -fx-padding: 0 0 16 0;
+    -fx-border-color: transparent transparent -pylo-border transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.lv-modal-kicker {
+    -fx-text-fill: -pylo-primary;
+    -fx-font-size: 10.5px;
+    -fx-font-weight: bold;
+}
+.lv-modal-title {
+    -fx-text-fill: -pylo-ink;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+.lv-modal-sub {
+    -fx-text-fill: -pylo-muted;
+    -fx-font-size: 12px;
+}
+
+.lv-close-btn {
+    -fx-background-color: -pylo-hover;
+    -fx-text-fill: -pylo-ink;
+    -fx-background-radius: 5;
+    -fx-min-width: 32; -fx-pref-width: 32; -fx-max-width: 32;
+    -fx-min-height: 32; -fx-pref-height: 32; -fx-max-height: 32;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+.lv-close-btn:hover {
+    -fx-background-color: -pylo-ink;
+    -fx-text-fill: -pylo-white;
+}
+
+.lv-modal-footer {
+    -fx-padding: 16 0 0 0;
+    -fx-border-color: -pylo-border transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+/* Groupes de champs PYLO (hover label violet) */
+.pylo-field-label {
+    -fx-text-fill: -pylo-ink;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+}
+.pylo-field-group:hover .pylo-field-label {
+    -fx-text-fill: -pylo-primary;
+}
+.pylo-required {
+    -fx-text-fill: -pylo-primary;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+}
+.pylo-field-tag {
+    -fx-text-fill: -pylo-subtle;
     -fx-font-size: 10px;
     -fx-font-weight: bold;
 }
 
-.le-chip-ok {
-    -fx-background-color: -le-green-soft;
-    -fx-text-fill: -le-green;
+/* Champs texte, textarea, spinner, datepicker, combobox (.pylo-input) */
+.text-field.pylo-input,
+.text-area.pylo-input,
+.spinner.pylo-input,
+.date-picker.pylo-date-input,
+.combo-box.pylo-select {
+    -fx-background-color: -pylo-canvas;
+    -fx-border-color: -pylo-border-strong;
+    -fx-border-width: 1;
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+    -fx-text-fill: -pylo-ink;
+    -fx-prompt-text-fill: -pylo-subtle;
+    -fx-font-size: 12.5px;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
 }
 
-.le-manage-link {
-    -fx-text-fill: -le-primary;
+.text-field.pylo-input { -fx-padding: 9 12 9 12; }
+.text-area.pylo-input { -fx-padding: 2; }
+.spinner.pylo-input,
+.date-picker.pylo-date-input,
+.combo-box.pylo-select { -fx-padding: 0; }
+
+.text-field.pylo-input:hover,
+.text-area.pylo-input:hover,
+.spinner.pylo-input:hover,
+.date-picker.pylo-date-input:hover,
+.combo-box.pylo-select:hover {
+    -fx-background-color: -pylo-white;
+    -fx-border-color: -pylo-primary;
+    -fx-effect: dropshadow(gaussian, rgba(139, 61, 255, 0.12), 8, 0, 0, 2);
+}
+
+.text-field.pylo-input:focused,
+.text-area.pylo-input:focused,
+.spinner.pylo-input:focused,
+.spinner.pylo-input.lv-focused,
+.date-picker.pylo-date-input:focused,
+.date-picker.pylo-date-input.lv-focused,
+.combo-box.pylo-select:focused,
+.combo-box.pylo-select:showing {
+    -fx-background-color: -pylo-white;
+    -fx-border-color: -pylo-primary;
+    -fx-effect: dropshadow(gaussian, rgba(139, 61, 255, 0.22), 6, 0, 0, 0);
+}
+
+.text-field.pylo-input.lv-error,
+.text-area.pylo-input.lv-error,
+.spinner.pylo-input.lv-error,
+.date-picker.pylo-date-input.lv-error {
+    -fx-border-color: -pylo-danger;
+    -fx-background-color: -pylo-danger-soft;
+}
+
+.text-area.pylo-input .scroll-pane,
+.text-area.pylo-input .scroll-pane .viewport,
+.text-area.pylo-input .scroll-pane .content { -fx-background-color: transparent; }
+.text-area.pylo-input .content { -fx-padding: 7 10 7 10; }
+
+/* Spinner interne */
+.spinner.pylo-input .text-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: -pylo-ink;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 9 12 9 12;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+.spinner.pylo-input .increment-arrow-button,
+.spinner.pylo-input .decrement-arrow-button {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent transparent -pylo-border;
+    -fx-border-width: 0 0 0 1;
+    -fx-padding: 0 9 0 9;
+    -fx-cursor: hand;
+}
+.spinner.pylo-input .increment-arrow-button:hover,
+.spinner.pylo-input .decrement-arrow-button:hover { -fx-background-color: -pylo-primary-soft; }
+.spinner.pylo-input .increment-arrow,
+.spinner.pylo-input .decrement-arrow { -fx-background-color: #8B3DFF; }
+
+/* DatePicker champ */
+.date-picker.pylo-date-input .text-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: -pylo-ink;
+    -fx-prompt-text-fill: -pylo-subtle;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 9 12 9 12;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+.date-picker.pylo-date-input .arrow-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 0 4 4 0;
+    -fx-padding: 0 11 0 11;
+    -fx-cursor: hand;
+}
+.date-picker.pylo-date-input .arrow-button:hover {
+    -fx-background-color: -pylo-primary-soft;
+}
+.date-picker.pylo-date-input .arrow-button .arrow {
+    -fx-background-color: #8B3DFF;
+}
+
+/* ComboBox (.pylo-select) */
+.combo-box.pylo-select .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -pylo-ink;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 9 12 9 12;
+}
+.combo-box.pylo-select .arrow-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0 11 0 11;
+    -fx-cursor: hand;
+}
+.combo-box.pylo-select .arrow { -fx-background-color: #8B3DFF; }
+
+.combo-box-popup .list-view {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #D2D5DF;
+    -fx-border-width: 1;
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+    -fx-padding: 4;
+    -fx-effect: dropshadow(gaussian, rgba(32, 35, 44, 0.12), 12, 0, 0, 4);
+}
+.combo-box-popup .list-view .list-cell {
+    -fx-background-color: #FFFFFF;
+    -fx-text-fill: #20232C;
     -fx-font-size: 12px;
     -fx-font-weight: bold;
-    -fx-underline: false;
-    -fx-border-color: transparent;
-    -fx-padding: 8 0 0 0;
+    -fx-background-radius: 5;
+    -fx-padding: 8 10 8 10;
+    -fx-cursor: hand;
+}
+.combo-box-popup .list-view .list-cell:hover {
+    -fx-background-color: #F4ECFF;
+    -fx-text-fill: #8B3DFF;
+}
+.combo-box-popup .list-view .list-cell:selected {
+    -fx-background-color: #8B3DFF;
+    -fx-text-fill: #FFFFFF;
+}
+
+.lv-error-banner {
+    -fx-background-color: -pylo-danger-soft;
+    -fx-border-color: -pylo-danger-border;
+    -fx-border-width: 1;
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+    -fx-text-fill: -pylo-danger;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 9 12 9 12;
+}
+
+/* ======================== CALENDRIER DATEPICKER POPUP (PYLO) ======================== */
+
+.date-picker-popup {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #D2D5DF;
+    -fx-border-width: 1;
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+    -fx-padding: 0;
+    -fx-effect: dropshadow(gaussian, rgba(32, 35, 44, 0.14), 16, 0, 0, 6);
+}
+
+.date-picker-popup > .month-year-pane {
+    -fx-background-color: #20232C;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4 4 0 0;
+    -fx-padding: 10 12 10 12;
+}
+
+.date-picker-popup > .month-year-pane > .spinner {
+    -fx-background-color: transparent;
+    -fx-spacing: 6;
+}
+
+.date-picker-popup > .month-year-pane > .spinner > .label {
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 4 0 4;
+}
+
+.date-picker-popup > .month-year-pane > .spinner > .button {
+    -fx-background-color: #2B2F3B;
+    -fx-background-insets: 0;
+    -fx-background-radius: 5;
+    -fx-padding: 5 8 5 8;
     -fx-cursor: hand;
 }
 
-.le-manage-link:hover {
-    -fx-text-fill: -le-primary-hover;
-    -fx-underline: true;
+.date-picker-popup > .month-year-pane > .spinner > .button:hover {
+    -fx-background-color: #FFD65A;
 }
 
-.le-manage-link:visited {
-    -fx-text-fill: -le-primary;
+.date-picker-popup > .month-year-pane > .spinner > .button > .left-arrow,
+.date-picker-popup > .month-year-pane > .spinner > .button > .right-arrow {
+    -fx-background-color: #FFFFFF;
 }
 
-/* ==========================================================================
-   6. PANNEAU LATÉRAL : PUBLICATION, PRÉREQUIS, CASES À COCHER
-   ========================================================================== */
+.date-picker-popup > .month-year-pane > .spinner > .button:hover > .left-arrow,
+.date-picker-popup > .month-year-pane > .spinner > .button:hover > .right-arrow {
+    -fx-background-color: #20232C;
+}
 
-.le-badge {
-    -fx-background-radius: 100;
-    -fx-padding: 6 14;
+.date-picker-popup > .calendar-grid {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 0 0 4 4;
+    -fx-padding: 8 10 10 10;
+}
+
+.date-picker-popup > * > .date-cell {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 1;
+    -fx-background-insets: 1;
+    -fx-border-insets: 1;
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+    -fx-padding: 6 8 6 8;
+}
+
+.date-picker-popup > * > .day-name-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: #8B90A0;
     -fx-font-size: 11px;
     -fx-font-weight: bold;
-    -fx-max-width: Infinity;
-    -fx-alignment: center;
+    -fx-padding: 4 6 8 6;
 }
 
-.le-badge-ok {
-    -fx-background-color: -le-green-soft;
-    -fx-text-fill: -le-green;
+.date-picker-popup > * > .week-number-cell {
+    -fx-text-fill: #8B90A0;
+    -fx-font-size: 10.5px;
+    -fx-background-color: #F8F8FA;
+    -fx-border-color: transparent #E4E6EC transparent transparent;
+    -fx-border-width: 0 1 0 0;
 }
 
-.le-badge-draft {
-    -fx-background-color: #FFF4D6;
-    -fx-text-fill: #986515;
-}
-
-.check-box.le-check {
-    -fx-text-fill: -le-text;
+.date-picker-popup > * > .day-cell {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: transparent;
+    -fx-text-fill: #20232C;
     -fx-font-size: 12px;
-    -fx-label-padding: 0 0 0 4;
+    -fx-font-weight: bold;
     -fx-cursor: hand;
 }
 
-.check-box.le-check > .box {
-    -fx-background-color: white;
-    -fx-border-color: #C7B8F2;
-    -fx-border-width: 1.3;
-    -fx-border-radius: 5;
+.date-picker-popup > * > .previous-month,
+.date-picker-popup > * > .next-month {
+    -fx-background-color: #FFFFFF;
+    -fx-text-fill: #C2C6D2;
+    -fx-font-weight: normal;
+}
+
+.date-picker-popup > * > .today {
+    -fx-background-color: #F4ECFF;
+    -fx-border-color: #DEC7FF;
+    -fx-text-fill: #8B3DFF;
+    -fx-font-weight: bold;
+}
+
+.date-picker-popup > * > .day-cell:hover,
+.date-picker-popup > * > .previous-month:hover,
+.date-picker-popup > * > .next-month:hover,
+.date-picker-popup > * > .today:hover {
+    -fx-background-color: #FFD65A;
+    -fx-border-color: #FFD65A;
+    -fx-text-fill: #20232C;
+}
+
+.date-picker-popup > * > .day-cell:focused {
+    -fx-border-color: #8B3DFF;
+}
+
+.date-picker-popup > * > .selected,
+.date-picker-popup > * > .selected:focused {
+    -fx-background-color: #8B3DFF;
+    -fx-border-color: #8B3DFF;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+}
+
+.date-picker-popup > * > .selected:hover {
+    -fx-background-color: #FFD65A;
+    -fx-border-color: #FFD65A;
+    -fx-text-fill: #20232C;
+}
+
+/* ============================================================================
+ * PYLO — CARTES KPI (SYNTHÈSE) + APERÇU ÉTUDIANT
+ * La frise des paliers (01 Débutant · 02 Intermédiaire · 03 Avancé) est supprimée.
+ * ============================================================================ */
+
+/* ======================== CARTES KPI (SYNTHÈSE) ======================== */
+
+.lv-kpi-card {
+    -fx-background-color: -pylo-white;
+    -fx-border-color: -pylo-border;
+    -fx-border-width: 1;
     -fx-background-radius: 5;
-    -fx-padding: 3;
+    -fx-border-radius: 5;
+    -fx-padding: 14;
 }
 
-.check-box.le-check:hover > .box {
-    -fx-border-color: -le-primary;
-    -fx-background-color: -le-soft;
+.lv-kpi-kicker {
+    -fx-text-fill: -pylo-subtle;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+.lv-kpi-value    { -fx-text-fill: -pylo-ink;     -fx-font-size: 20px;   -fx-font-weight: bold; }
+.lv-kpi-accent   { -fx-text-fill: -pylo-primary; -fx-font-size: 11.5px; -fx-font-weight: bold; }
+.lv-kpi-sub      { -fx-text-fill: -pylo-muted;   -fx-font-size: 11.5px; }
+.lv-kpi-value-sm { -fx-text-fill: -pylo-ink;     -fx-font-size: 16px;   -fx-font-weight: bold; }
+.lv-kpi-sub-sm   { -fx-text-fill: -pylo-muted;   -fx-font-size: 11px; }
+
+.lv-kpi-icon {
+    -fx-min-width: 40;  -fx-pref-width: 40;  -fx-max-width: 40;
+    -fx-min-height: 40; -fx-pref-height: 40; -fx-max-height: 40;
+    -fx-border-width: 1;
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+}
+.lv-kpi-icon .ikonli-font-icon { -fx-icon-size: 20; }
+
+.lv-kpi-icon-violet {
+    -fx-background-color: -pylo-primary-soft;
+    -fx-border-color: -pylo-primary-border;
+}
+.lv-kpi-icon-violet .ikonli-font-icon { -fx-icon-color: #8B3DFF; }
+
+.lv-kpi-icon-yellow {
+    -fx-background-color: -pylo-yellow-soft;
+    -fx-border-color: -pylo-yellow;
+}
+.lv-kpi-icon-yellow .ikonli-font-icon { -fx-icon-color: #20232C; }
+
+.lv-kpi-icon-dark {
+    -fx-background-color: -pylo-ink;
+    -fx-border-color: -pylo-ink;
+}
+.lv-kpi-icon-dark .ikonli-font-icon { -fx-icon-color: #FFD65A; }
+
+/* ======================== APERÇU ÉTUDIANT ======================== */
+
+.lv-preview-badge {
+    -fx-background-color: -pylo-yellow;
+    -fx-background-radius: 5;
+    -fx-text-fill: -pylo-ink;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-padding: 2 8 2 8;
 }
 
-.check-box.le-check:focused > .box {
-    -fx-effect: dropshadow(gaussian, rgba(108, 60, 233, 0.30), 5, 0, 0, 0);
+.lv-preview-row {
+    -fx-background-color: -pylo-white;
+    -fx-border-color: -pylo-primary-border;
+    -fx-border-width: 1;
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+    -fx-padding: 16;
+}
+.lv-preview-row-locked {
+    -fx-background-color: -pylo-canvas;
+    -fx-border-color: -pylo-border;
+    -fx-opacity: 0.75;
 }
 
-.check-box.le-check:selected > .box {
-    -fx-background-color: -le-primary;
-    -fx-border-color: -le-primary;
+.lv-preview-step {
+    -fx-min-width: 36;  -fx-pref-width: 36;  -fx-max-width: 36;
+    -fx-min-height: 36; -fx-pref-height: 36; -fx-max-height: 36;
+    -fx-alignment: center;
+    -fx-background-radius: 5;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+.lv-preview-step-pub    { -fx-background-color: -pylo-primary;       -fx-text-fill: -pylo-white; }
+.lv-preview-step-locked { -fx-background-color: -pylo-border-strong; -fx-text-fill: -pylo-ink; }
+
+.lv-preview-stat     { -fx-text-fill: -pylo-muted;  -fx-font-size: 11px; -fx-font-weight: bold; }
+.lv-preview-stat-sub { -fx-text-fill: -pylo-subtle; -fx-font-size: 11px; }
+
+/* ============================================================================
+ * PYLO — FOND DE PAGE (fidèle au <body> du prototype HTML)
+ * Réservé à .lv-root (la page). La fenêtre modale (.lv-vars) n'a PAS ce fond.
+ *
+ * HTML d'origine :
+ *   canvas #F8F8FA
+ *   + halo violet  rgba(139,61,255,.065) en 12% 8%, rayon 38%
+ *   + halo jaune   rgba(255,214,90,.11)  en 88% 12%, rayon 34%
+ *   + grille 28px  rgba(228,230,236,.45), traits de 1px
+ *
+ * JavaFX : la 1re couche est en BAS, donc l'ordre est inversé par rapport au HTML.
+ * ============================================================================ */
+
+.lv-root {
+    -fx-background-color:
+        /* 1. base canvas */
+            #F8F8FA,
+                /* 2. grille horizontale 28px */
+            linear-gradient(from 0px 0px to 0px 28px, repeat,
+            rgba(228, 230, 236, 0.45) 0%,
+            rgba(228, 230, 236, 0.45) 3.5714%,
+            rgba(228, 230, 236, 0) 3.5714%,
+            rgba(228, 230, 236, 0) 100%),
+                /* 3. grille verticale 28px */
+            linear-gradient(from 0px 0px to 28px 0px, repeat,
+            rgba(228, 230, 236, 0.45) 0%,
+            rgba(228, 230, 236, 0.45) 3.5714%,
+            rgba(228, 230, 236, 0) 3.5714%,
+            rgba(228, 230, 236, 0) 100%),
+                /* 4. halo jaune (haut droite) */
+            radial-gradient(center 88% 12%, radius 34%,
+            rgba(255, 214, 90, 0.11) 0%,
+            rgba(255, 214, 90, 0) 100%),
+                /* 5. halo violet (haut gauche) */
+            radial-gradient(center 12% 8%, radius 38%,
+            rgba(139, 61, 255, 0.065) 0%,
+            rgba(139, 61, 255, 0) 100%);
 }
 
-.check-box.le-check:selected > .box > .mark {
-    -fx-background-color: white;
+/* ======================== SCROLLBAR DISCRÈTE (7px, #D2D5DF) ======================== */
+
+.lv-root .scroll-bar:vertical,
+.lv-root .scroll-bar:horizontal,
+.lv-vars .scroll-bar:vertical,
+.lv-vars .scroll-bar:horizontal {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
 }
-
-/* ==========================================================================
-   7. ALERTE
-   ========================================================================== */
-
-.le-warn {
-    -fx-background-color: -le-warn-bg;
-    -fx-background-radius: 12;
-    -fx-border-color: -le-warn-border -le-warn-border -le-warn-border #F5C542;
-    -fx-border-width: 1 1 1 4;
-    -fx-border-radius: 12;
-    -fx-padding: 14 16;
+.lv-root .scroll-bar:vertical,
+.lv-vars .scroll-bar:vertical   { -fx-pref-width: 7; }
+.lv-root .scroll-bar:horizontal,
+.lv-vars .scroll-bar:horizontal { -fx-pref-height: 7; }
+.lv-root .scroll-bar .track,
+.lv-vars .scroll-bar .track {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
 }
-
-.le-warn-icon {
-    -fx-icon-color: #C9A227;
-    -fx-icon-size: 17px;
+.lv-root .scroll-bar .thumb,
+.lv-vars .scroll-bar .thumb {
+    -fx-background-color: #D2D5DF;
+    -fx-background-radius: 5;
+    -fx-background-insets: 0;
 }
-
-.le-warn-text {
-    -fx-text-fill: -le-warn-text;
-    -fx-font-size: 11.5px;
-    -fx-line-spacing: 2;
+.lv-root .scroll-bar .thumb:hover,
+.lv-vars .scroll-bar .thumb:hover { -fx-background-color: #5F6472; }
+.lv-root .scroll-bar .increment-button,
+.lv-root .scroll-bar .decrement-button,
+.lv-vars .scroll-bar .increment-button,
+.lv-vars .scroll-bar .decrement-button {
+    -fx-padding: 0;
+    -fx-background-color: transparent;
 }
+.lv-root .scroll-bar .increment-arrow,
+.lv-root .scroll-bar .decrement-arrow,
+.lv-vars .scroll-bar .increment-arrow,
+.lv-vars .scroll-bar .decrement-arrow { -fx-padding: 0; -fx-shape: " "; }
 
-/* ==========================================================================
-   8. BARRE D'ACTIONS
-   ========================================================================== */
+/* Défilement de la fenêtre modale : fond entièrement transparent */
+.lv-vars .scroll-pane,
+.lv-vars .scroll-pane > .viewport { -fx-background-color: transparent; }
 
-.le-actionbar {
-    -fx-background-color: -le-surface;
-    -fx-border-color: -le-border transparent transparent transparent;
-    -fx-border-width: 1 0 0 0;
-    -fx-padding: 14 28;
-    -fx-effect: dropshadow(gaussian, rgba(45, 33, 73, 0.08), 12, 0, 0, -3);
-}
+/* ======================== SURVOL DES LIGNES : translateY(-1px) du prototype ======================== */
 
-.le-action-info {
-    -fx-text-fill: -le-muted;
-    -fx-font-size: 11.5px;
-}
+.level-row:hover { -fx-translate-y: -1; }

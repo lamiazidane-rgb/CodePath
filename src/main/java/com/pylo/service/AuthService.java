@@ -4,6 +4,7 @@ import com.pylo.domain.user.Administrateur;
 import com.pylo.domain.user.Apprenant;
 import com.pylo.domain.user.Enseignant;
 import com.pylo.domain.user.Utilisateur;
+import com.pylo.data.DemoUserService;
 import com.pylo.navigation.Role;
 
 /**
@@ -16,7 +17,7 @@ import com.pylo.navigation.Role;
  */
 public final class AuthService {
 
-    private static final AuthService INSTANCE = new AuthService(UserService.inMemory());
+    private static final AuthService INSTANCE = new AuthService(new DemoUserService());
 
     private final UserService users;
     private final SessionService session;
