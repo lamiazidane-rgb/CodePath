@@ -59,6 +59,16 @@ public final class NavigationService {
         currentRoute.set(route);
     }
 
+    /** Reconstruit la page courante (utile quand ses données sélectionnées changent). */
+    public void refresh() {
+        if (contentHost == null || currentRoute.get() == null) {
+            return;
+        }
+        Role role = roleOf(SessionService.getInstance().getCurrentUser());
+        contentHost.getChildren().setAll(createPage(currentRoute.get(), role, null));
+        currentRole = role;
+    }
+
     private Node createPage(Route route, Role role, Supplier<? extends Node> pageFactory) {
         Supplier<? extends Node> factory = PageRegistry.find(route, role);
         if (factory == null) {

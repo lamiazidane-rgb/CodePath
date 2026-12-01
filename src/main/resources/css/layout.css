@@ -671,6 +671,10 @@
     -fx-padding: 24 28 24 28;
 }
 
+.content-host.content-host-focus {
+    -fx-padding: 0;
+}
+
 .content-scroll .scroll-bar:vertical {
     -fx-background-color: transparent;
     -fx-pref-width: 9;

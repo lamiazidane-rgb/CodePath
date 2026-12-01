@@ -2,6 +2,7 @@ package com.pylo.data;
 
 import com.pylo.service.ActivityItem;
 import com.pylo.service.ActivityType;
+import com.pylo.service.Badge;
 import com.pylo.service.LearnerDashboardService;
 import com.pylo.service.LevelProgress;
 import com.pylo.service.LevelStatus;
@@ -48,5 +49,10 @@ public final class MockLearnerDashboardService implements LearnerDashboardServic
                         ActivityType.TEST));
     }
 
-
+    @Override
+    public List<Badge> getBadges() {
+        return List.of(
+                new Badge("Premier pas", "fth-award"),
+                new Badge("Curieux", "fth-compass"));
+    }
 }
