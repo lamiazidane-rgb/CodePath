@@ -1,5 +1,17 @@
 /* Composants réutilisables par toutes les pages */
 .page { -fx-padding: 28 32; }
+.page,
+.t-page,
+.cr-root,
+.lv-root {
+    -fx-max-width: Infinity;
+}
+.t-error,
+.cr-error-banner,
+.lv-error-banner {
+    -fx-text-fill: #C9354F;
+    -fx-font-weight: bold;
+}
 
 .page-title {
     -fx-text-fill: -pylo-text;

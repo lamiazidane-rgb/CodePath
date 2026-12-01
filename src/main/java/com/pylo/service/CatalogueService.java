@@ -4,9 +4,12 @@ import com.pylo.domain.assessment.Question;
 import com.pylo.domain.assessment.Test;
 import com.pylo.domain.enums.Difficulte;
 import com.pylo.domain.enums.StatutCours;
+import com.pylo.domain.enums.TypeExercice;
 import com.pylo.domain.learning.Cours;
 import com.pylo.domain.learning.Exercice;
 import com.pylo.domain.learning.Niveau;
+import com.pylo.domain.learning.PropositionReponse;
+import com.pylo.domain.learning.QuestionExercice;
 import com.pylo.domain.user.Enseignant;
 
 import java.time.LocalDate;
@@ -54,7 +57,14 @@ public final class CatalogueService {
     }
 
     public List<Exercice> findExercices(Enseignant enseignant) {
-        return findNiveaux(enseignant).stream().flatMap(n -> n.getExercices().stream()).toList();
+        return findNiveaux(enseignant).stream()
+                .flatMap(n -> n.getExercices().stream())
+                .distinct()
+                .toList();
+    }
+
+    public List<Exercice> findExercices(Cours cours) {
+        return cours == null ? List.of() : cours.getExercices();
     }
 
     public List<Test> findTests(Enseignant enseignant) {
@@ -124,28 +134,95 @@ public final class CatalogueService {
 
     /* ---------- Exercices ---------- */
 
-    public Exercice creerExercice(Niveau niveau, String titre, String enonce, Difficulte difficulte, double bareme) {
-        Exercice exercice = new Exercice(prochainIdExercice, titre, enonce, difficulte.getLibelle(), bareme);
-        prochainIdExercice++;
-        niveau.ajouterExercice(exercice);
-        return exercice;
+    public Exercice creerExercice(Cours cours, String titre, String enonce, Difficulte difficulte,
+                                  TypeExercice type, int dureeMinutes, double bareme,
+                                  List<QuestionExercice> questions, boolean publier) {
+        Objects.requireNonNull(cours, "Choisissez un cours pour cet exercice.");
+        Exercice exercise = new Exercice(prochainIdExercice, titre, enonce,
+                Objects.requireNonNull(difficulte, "Choisissez une difficulté.").getLibelle(),
+                type, dureeMinutes, bareme);
+        exercise.remplacerQuestions(copierQuestions(
+                Objects.requireNonNull(questions, "La liste des questions est obligatoire.")));
+        cours.ajouterExercice(exercise);
+        try {
+            if (publier) {
+                exercise.publier();
+            } else {
+                validateExercise(exercise);
+            }
+            prochainIdExercice++;
+            return exercise;
+        } catch (RuntimeException exception) {
+            cours.retirerExercice(exercise);
+            throw exception;
+        }
     }
 
-    public void modifierExercice(Exercice exercice, Niveau niveau, String titre, String enonce,
-                                 Difficulte difficulte, double bareme) {
-        new Exercice(exercice.getIdExercice(), titre, enonce, difficulte.getLibelle(), bareme);
-        exercice.setTitre(titre);
-        exercice.setEnonce(enonce);
-        exercice.setDifficulte(difficulte.getLibelle());
-        exercice.setBareme(bareme);
-        if (!niveau.equals(exercice.getNiveau())) {
-            exercice.getNiveau().retirerExercice(exercice);
-            niveau.ajouterExercice(exercice);
+    public void modifierExercice(Exercice exercise, String titre, String enonce, Difficulte difficulte,
+                                 TypeExercice type, int dureeMinutes, double bareme,
+                                 List<QuestionExercice> questions, boolean publier) {
+        Cours course = Objects.requireNonNull(exercise.getCours(), "L'exercice doit appartenir à un cours.");
+        Exercice candidate = new Exercice(exercise.getIdExercice(), titre, enonce,
+                Objects.requireNonNull(difficulte, "Choisissez une difficulté.").getLibelle(),
+                type, dureeMinutes, bareme);
+        Objects.requireNonNull(questions, "La liste des questions est obligatoire.");
+        for (QuestionExercice question : questions) {
+            if (question.getExercice() != null && question.getExercice() != exercise) {
+                throw new IllegalArgumentException("Une question appartient déjà à un autre exercice.");
+            }
+        }
+        candidate.remplacerQuestions(copierQuestions(questions));
+        validateExercise(candidate, course);
+
+        exercise.setTitre(titre);
+        exercise.setEnonce(enonce);
+        exercise.setDifficulte(difficulte.getLibelle());
+        exercise.setType(type);
+        exercise.setDureeMinutes(dureeMinutes);
+        exercise.setBareme(bareme);
+        exercise.remplacerQuestions(questions);
+        exercise.repasserEnBrouillon();
+        if (publier) {
+            exercise.publier();
         }
     }
 
     public void supprimerExercice(Exercice exercice) {
-        exercice.getNiveau().retirerExercice(exercice);
+        if (exercice.getCours() != null) {
+            exercice.getCours().retirerExercice(exercice);
+        } else if (exercice.getNiveau() != null) {
+            exercice.getNiveau().retirerExercice(exercice);
+        }
+    }
+
+    public void changerStatutExercice(Exercice exercise, boolean publish) {
+        if (publish) {
+            exercise.publier();
+        } else {
+            exercise.repasserEnBrouillon();
+        }
+    }
+
+    private void validateExercise(Exercice exercise) {
+        validateExercise(exercise, exercise.getCours());
+    }
+
+    private void validateExercise(Exercice exercise, Cours course) {
+        List<String> problems = exercise.verifierPublication(course);
+        if (!problems.isEmpty()) {
+            throw new IllegalArgumentException(problems.get(0));
+        }
+    }
+
+    private List<QuestionExercice> copierQuestions(List<QuestionExercice> questions) {
+        return questions.stream().map(question -> new QuestionExercice(
+                question.getId(),
+                question.getEnonce(),
+                question.getCorrection(),
+                question.getPropositions().stream()
+                        .map(answer -> new PropositionReponse(answer.id(), answer.texte(), answer.bonneReponse()))
+                        .toList()))
+                .toList();
     }
 
     /* ---------- Tests et questions ---------- */

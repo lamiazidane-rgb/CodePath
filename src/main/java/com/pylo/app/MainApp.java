@@ -1,6 +1,5 @@
 package com.pylo.app;
 
-import com.pylo.navigation.Role;
 import com.pylo.service.AuthService;
 import com.pylo.service.SessionService;
 import com.pylo.view.MainLayout;
@@ -15,7 +14,7 @@ import javafx.util.Duration;
 
 import java.net.URL;
 
-/** Point d'entrée : accueil visiteur → accès direct au dashboard au clic sur Login. */
+/** Point d'entrée : accueil visiteur, authentification, puis espace du rôle connecté. */
 public class MainApp extends Application {
 
     private static final String[] STYLES = {
@@ -34,6 +33,7 @@ public class MainApp extends Application {
         stage.setTitle("PYLO — Apprendre à programmer, étape par étape");
         stage.setMinWidth(760);
         stage.setMinHeight(620);
+        stage.setMaximized(true);
         stage.show();
     }
 
@@ -43,14 +43,14 @@ public class MainApp extends Application {
         setScene(new HomePage(this::showLogin, this::showRegister));
     }
 
-    /** Clic sur Login : ouvre directement le Dashboard sans passer par le formulaire. */
+    /** Ouvre le formulaire de connexion sans créer de session implicite. */
     private void showLogin() {
-        SessionService session = SessionService.getInstance();
-        if (session.getCurrentUser() == null) {
-            // Initialise un utilisateur par défaut (tu peux mettre Role.ENSEIGNANT ou Role.ETUDIANT)
-            session.switchRole(Role.values()[0]);
-        }
-        showApp();
+        AuthPage page = AuthPage.login(
+                (name, email, password, role) -> complete(auth.login(email, password)),
+                this::showRegister,
+                this::showHome
+        );
+        setScene(page);
     }
 
     private void showRegister() {
@@ -65,7 +65,7 @@ public class MainApp extends Application {
     /** Relaye le message d'erreur éventuel, puis ouvre l'espace du rôle si tout est valide. */
     private String complete(String error) {
         if (error == null) {
-            javafx.application.Platform.runLater(this::enterApp);
+            enterApp();
         }
         return error;
     }
@@ -74,6 +74,10 @@ public class MainApp extends Application {
 
     /** Ouvre le MainLayout (qui navigue automatiquement vers Route.DASHBOARD). */
     private void showApp() {
+        if (SessionService.getInstance().getCurrentUser() == null) {
+            showLogin();
+            return;
+        }
         setScene(new MainLayout(this::showHome));
     }
 

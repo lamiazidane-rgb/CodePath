@@ -418,19 +418,14 @@ public class Topbar extends HBox {
         Utilisateur currentUser = session.getCurrentUser();
         Role activeRole = currentUser != null ? roleOf(currentUser) : null;
 
-        for (Role role : Role.values()) {
-            MenuItem item = new MenuItem("Espace " + role.getLabel());
-            if (role == activeRole) {
-                FontIcon check = new FontIcon("fth-check");
-                check.getStyleClass().add("menu-check-icon");
-                item.setGraphic(check);
-                item.getStyleClass().add("active");
-            }
-            item.setOnAction(e -> {
-                session.switchRole(role);
-                navigation.navigateTo(Route.DASHBOARD);
-            });
-            userMenu.getItems().add(item);
+        if (activeRole != null) {
+            MenuItem space = new MenuItem("Espace " + activeRole.getLabel());
+            FontIcon check = new FontIcon("fth-check");
+            check.getStyleClass().add("menu-check-icon");
+            space.setGraphic(check);
+            space.getStyleClass().add("active");
+            space.setDisable(true);
+            userMenu.getItems().add(space);
         }
 
         userMenu.getItems().add(new SeparatorMenuItem());
