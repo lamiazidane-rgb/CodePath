@@ -42,12 +42,8 @@ public class MainLayout extends BorderPane {
         header.getStyleClass().add("app-header");
 
         contentHost.getStyleClass().add("content-host");
-<<<<<<< HEAD
-        this.scroll = new ScrollPane(contentHost);
-=======
         contentHost.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
-        ScrollPane scroll = new ScrollPane(contentHost);
->>>>>>> origin/main
+        this.scroll = new ScrollPane(contentHost);
         scroll.setFitToWidth(true);
         scroll.setFitToHeight(true);
         scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);

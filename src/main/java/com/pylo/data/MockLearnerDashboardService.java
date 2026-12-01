@@ -49,5 +49,10 @@ public final class MockLearnerDashboardService implements LearnerDashboardServic
                         ActivityType.TEST));
     }
 
-
+    @Override
+    public List<Badge> getBadges() {
+        return List.of(
+                new Badge("Premier pas", "fth-award"),
+                new Badge("Curieux", "fth-compass"));
+    }
 }

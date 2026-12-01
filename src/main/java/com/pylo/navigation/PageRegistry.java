@@ -4,11 +4,8 @@ import com.pylo.view.pages.learner.LearnerAssessmentResultPage;
 import com.pylo.view.pages.learner.LearnerAssessmentTestPage;
 import com.pylo.view.pages.learner.LearnerCoursePage;
 import com.pylo.view.pages.learner.LearnerDashboardPage;
-<<<<<<< HEAD
 import com.pylo.view.pages.learner.LearnerStationPage;
-=======
 import com.pylo.view.pages.admin.AdminDashboardPage;
->>>>>>> origin/main
 import com.pylo.view.pages.teacher.cours.CoursView;
 import com.pylo.view.pages.teacher.dashboard.DashboardView;
 import com.pylo.view.pages.teacher.exercice.ExerciceView;
