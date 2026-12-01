@@ -23,6 +23,8 @@ public class MainLayout extends BorderPane {
     private final Topbar topbar;
     private final ContextBar contextBar;
     private final Footer footer;
+    private final VBox header;
+    private final ScrollPane scroll;
 
     public MainLayout() {
         this(null);
@@ -36,11 +38,11 @@ public class MainLayout extends BorderPane {
         this.contextBar = new ContextBar();
         this.footer = new Footer();
 
-        VBox header = new VBox(topbar, contextBar);
+        this.header = new VBox(topbar, contextBar);
         header.getStyleClass().add("app-header");
 
         contentHost.getStyleClass().add("content-host");
-        ScrollPane scroll = new ScrollPane(contentHost);
+        this.scroll = new ScrollPane(contentHost);
         scroll.setFitToWidth(true);
         scroll.setFitToHeight(true);
         scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
@@ -59,8 +61,29 @@ public class MainLayout extends BorderPane {
         });
 
         NavigationService navigation = NavigationService.getInstance();
+        navigation.currentRouteProperty().addListener((obs, oldRoute, route) -> {
+            applyFocusMode(route);
+            scroll.setVvalue(0);
+            scroll.setHvalue(0);
+        });
         navigation.setContentHost(contentHost);
+        applyFocusMode(navigation.getCurrentRoute());
         navigation.navigateTo(Route.DASHBOARD);
+    }
+
+    private void applyFocusMode(Route route) {
+        boolean focused = route == Route.ASSESSMENT_TEST || route == Route.ASSESSMENT_RESULT;
+        header.setVisible(!focused);
+        header.setManaged(!focused);
+        footer.setVisible(!focused);
+        footer.setManaged(!focused);
+        if (focused) {
+            if (!contentHost.getStyleClass().contains("content-host-focus")) {
+                contentHost.getStyleClass().add("content-host-focus");
+            }
+        } else {
+            contentHost.getStyleClass().remove("content-host-focus");
+        }
     }
 
     public Topbar getTopbar() {

@@ -1,0 +1,505 @@
+.assessment-page {
+    -fx-background-color: -pylo-bg;
+}
+
+/* ===== Bandeau dédié ===== */
+.assessment-banner {
+    -fx-background-color: linear-gradient(to right, #20232C 0%, #32105F 100%);
+    -fx-padding: 14 28 14 28;
+    -fx-min-height: 68;
+    -fx-border-color: transparent transparent #15171E transparent;
+    -fx-border-width: 0 0 1 0;
+}
+.assessment-banner-icon-box {
+    -fx-background-color: rgba(245, 197, 66, 0.18);
+    -fx-background-radius: 12;
+}
+.assessment-banner-icon {
+    -fx-icon-color: -pylo-accent;
+    -fx-icon-size: 18px;
+}
+.assessment-banner-kicker {
+    -fx-text-fill: #B8A7E8;
+    -fx-font-size: 8px;
+    -fx-font-weight: bold;
+}
+.assessment-banner-title {
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+.assessment-counter {
+    -fx-background-color: rgba(255, 255, 255, 0.12);
+    -fx-background-radius: 20;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 6 13;
+}
+.assessment-timer {
+    -fx-background-color: -pylo-accent;
+    -fx-background-radius: 20;
+    -fx-padding: 6 12;
+}
+.assessment-timer-icon {
+    -fx-icon-color: -pylo-primary-dark;
+    -fx-icon-size: 13px;
+}
+.assessment-timer-text {
+    -fx-text-fill: -pylo-primary-dark;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+.assessment-timer-urgent {
+    -fx-background-color: #FDEBEE;
+}
+.assessment-timer-urgent .assessment-timer-icon {
+    -fx-icon-color: #B23A4A;
+}
+.assessment-timer-urgent .assessment-timer-text {
+    -fx-text-fill: #B23A4A;
+}
+.assessment-quit {
+    -fx-text-fill: #D9D0FF;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+.assessment-quit:hover {
+    -fx-underline: true;
+}
+
+/* ===== Zone question ===== */
+.assessment-body {
+    -fx-spacing: 16;
+}
+.assessment-question-card {
+    -fx-padding: 22 24;
+    -fx-background-color: linear-gradient(to right, #FFFFFF 0%, #FCFAFF 100%);
+}
+.assessment-question-kicker {
+    -fx-text-fill: -pylo-primary;
+    -fx-font-size: 9px;
+    -fx-font-weight: bold;
+}
+.assessment-points {
+    -fx-background-color: -pylo-accent-soft;
+    -fx-background-radius: 20;
+    -fx-text-fill: #8A6A00;
+    -fx-font-size: 9px;
+    -fx-font-weight: bold;
+    -fx-padding: 4 10;
+}
+.assessment-question-text {
+    -fx-text-fill: -pylo-text;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+.assessment-choices {
+    -fx-spacing: 8;
+}
+.assessment-choice {
+    -fx-background-color: #FAF8FF;
+    -fx-background-radius: 12;
+    -fx-border-color: #ECE6FA;
+    -fx-border-radius: 12;
+    -fx-text-fill: -pylo-text;
+    -fx-font-size: 12px;
+    -fx-padding: 11 14;
+    -fx-cursor: hand;
+}
+.assessment-choice:hover {
+    -fx-background-color: #F3EDFF;
+}
+.assessment-choice:selected {
+    -fx-background-color: -pylo-primary-soft;
+    -fx-border-color: -pylo-primary;
+}
+.assessment-choice .radio {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #C9BDE0;
+}
+.assessment-choice:selected .radio {
+    -fx-background-color: -pylo-primary;
+    -fx-border-color: -pylo-primary;
+}
+.assessment-choice:selected .dot {
+    -fx-background-color: #FFFFFF;
+}
+.assessment-code-area {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 10;
+    -fx-border-color: -pylo-border;
+    -fx-border-radius: 10;
+    -fx-font-family: "Consolas", "Menlo", monospace;
+    -fx-font-size: 12px;
+}
+.assessment-code-area .content {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 10;
+    -fx-padding: 10 12;
+}
+.assessment-helper {
+    -fx-text-fill: -pylo-muted;
+    -fx-font-size: 10px;
+}
+.assessment-saved {
+    -fx-text-fill: #2E7D4F;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+.assessment-saved-icon {
+    -fx-icon-color: #2E7D4F;
+    -fx-icon-size: 12px;
+}
+.assessment-warning {
+    -fx-background-color: #FFF5D6;
+    -fx-background-radius: 10;
+    -fx-border-color: #F0E1B5;
+    -fx-border-radius: 10;
+    -fx-text-fill: #8A6A00;
+    -fx-font-size: 11px;
+    -fx-padding: 10 14;
+}
+
+/* ===== Navigation ===== */
+.assessment-nav-card {
+    -fx-padding: 16 20;
+}
+.assessment-nav-title {
+    -fx-text-fill: -pylo-text;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+.assessment-dot-row {
+    -fx-padding: 2 0;
+}
+.assessment-dot {
+    -fx-min-width: 36;
+    -fx-min-height: 36;
+    -fx-pref-width: 36;
+    -fx-pref-height: 36;
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 10;
+    -fx-border-color: -pylo-border;
+    -fx-border-radius: 10;
+    -fx-text-fill: -pylo-muted;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+.assessment-dot:hover {
+    -fx-background-color: -pylo-primary-soft;
+}
+.assessment-dot-answered {
+    -fx-background-color: #E1F4E8;
+    -fx-border-color: #CBEAD7;
+    -fx-text-fill: #2E7D4F;
+}
+.assessment-dot-active {
+    -fx-background-color: -pylo-primary;
+    -fx-border-color: -pylo-primary;
+    -fx-text-fill: #FFFFFF;
+}
+
+/* ===== Résultat ===== */
+.assessment-result-body {
+    -fx-spacing: 16;
+}
+.assessment-status-chip {
+    -fx-background-radius: 20;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-padding: 6 13;
+}
+.assessment-result-validated-chip {
+    -fx-background-color: #E1F4E8;
+    -fx-text-fill: #2E7D4F;
+}
+.assessment-result-failed-chip {
+    -fx-background-color: #FDEBEE;
+    -fx-text-fill: #B23A4A;
+}
+.assessment-result-waiting-chip {
+    -fx-background-color: #FFF5D6;
+    -fx-text-fill: #8A6A00;
+}
+
+.assessment-result-hero {
+    -fx-padding: 24 26;
+}
+.assessment-result-validated {
+    -fx-background-color: linear-gradient(to right, #FFFFFF 0%, #F1FBF4 100%);
+    -fx-border-color: #CBEAD7;
+}
+.assessment-result-failed {
+    -fx-background-color: linear-gradient(to right, #FFFFFF 0%, #FFF6F7 100%);
+    -fx-border-color: #F6C9D1;
+}
+.assessment-result-waiting {
+    -fx-background-color: linear-gradient(to right, #FFFFFF 0%, #FFFDF5 100%);
+    -fx-border-color: #F0E1B5;
+}
+.assessment-result-kicker {
+    -fx-font-size: 9px;
+    -fx-font-weight: bold;
+}
+.assessment-score {
+    -fx-font-size: 42px;
+    -fx-font-weight: bold;
+}
+.assessment-score-note {
+    -fx-text-fill: -pylo-muted;
+    -fx-font-size: 11px;
+}
+.assessment-threshold {
+    -fx-text-fill: -pylo-muted;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+.assessment-result-validated-text {
+    -fx-text-fill: #2E7D4F;
+}
+.assessment-result-failed-text {
+    -fx-text-fill: #B23A4A;
+}
+.assessment-result-waiting-text {
+    -fx-text-fill: #8A6A00;
+}
+.assessment-passport {
+    -fx-background-color: #E1F4E8;
+    -fx-background-radius: 20;
+    -fx-text-fill: #2E7D4F;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-padding: 5 10;
+}
+.assessment-passport-icon {
+    -fx-icon-color: #2E7D4F;
+    -fx-icon-size: 12px;
+}
+.assessment-locked {
+    -fx-background-color: #FDEBEE;
+    -fx-background-radius: 20;
+    -fx-text-fill: #B23A4A;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-padding: 5 10;
+}
+.assessment-locked-icon {
+    -fx-icon-color: #B23A4A;
+    -fx-icon-size: 12px;
+}
+.assessment-stamp {
+    -fx-background-color: transparent;
+    -fx-border-width: 3;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-font-size: 21px;
+    -fx-font-weight: bold;
+    -fx-padding: 9 18;
+}
+.assessment-result-validated-stamp {
+    -fx-border-color: #2E7D4F;
+    -fx-text-fill: #2E7D4F;
+}
+.assessment-result-failed-stamp {
+    -fx-border-color: #B23A4A;
+    -fx-text-fill: #B23A4A;
+}
+.assessment-result-waiting-stamp {
+    -fx-border-color: #B7791F;
+    -fx-text-fill: #B7791F;
+}
+
+/* ===== Statistiques ===== */
+.assessment-stats {
+    -fx-padding: 0;
+}
+.assessment-stat-card {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 14;
+    -fx-border-color: -pylo-border;
+    -fx-border-radius: 14;
+    -fx-padding: 14 16;
+}
+.assessment-stat-icon-box {
+    -fx-background-radius: 10;
+}
+.assessment-stat-icon {
+    -fx-icon-size: 16px;
+}
+.assessment-stat-green-icon {
+    -fx-background-color: #E1F4E8;
+}
+.assessment-stat-green-icon .assessment-stat-icon {
+    -fx-icon-color: #2E7D4F;
+}
+.assessment-stat-violet-icon {
+    -fx-background-color: -pylo-primary-soft;
+}
+.assessment-stat-violet-icon .assessment-stat-icon {
+    -fx-icon-color: -pylo-primary;
+}
+.assessment-stat-gold-icon {
+    -fx-background-color: #FFF5D6;
+}
+.assessment-stat-gold-icon .assessment-stat-icon {
+    -fx-icon-color: #B7791F;
+}
+.assessment-stat-blue-icon {
+    -fx-background-color: #EAF0FF;
+}
+.assessment-stat-blue-icon .assessment-stat-icon {
+    -fx-icon-color: #3B6FD8;
+}
+.assessment-stat-label {
+    -fx-text-fill: -pylo-muted;
+    -fx-font-size: 9px;
+    -fx-font-weight: bold;
+}
+.assessment-stat-value {
+    -fx-text-fill: -pylo-text;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+/* ===== Prochain arrêt ===== */
+.assessment-next-card {
+    -fx-background-color: linear-gradient(to right, #FFFFFF 0%, #F7F1FF 100%);
+    -fx-padding: 20 24;
+}
+.assessment-next-kicker {
+    -fx-text-fill: -pylo-primary;
+    -fx-font-size: 9px;
+    -fx-font-weight: bold;
+}
+.assessment-next-station {
+    -fx-background-color: -pylo-primary;
+    -fx-background-radius: 8;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-padding: 4 10;
+}
+.assessment-next-type {
+    -fx-background-color: -pylo-accent-soft;
+    -fx-background-radius: 8;
+    -fx-text-fill: #8A6A00;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-padding: 4 10;
+}
+.assessment-next-title {
+    -fx-text-fill: -pylo-text;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+.assessment-next-text {
+    -fx-text-fill: -pylo-muted;
+    -fx-font-size: 11px;
+}
+
+/* ===== Objets trouvés ===== */
+.assessment-objects-card {
+    -fx-padding: 16 20;
+}
+.assessment-objects-icon-box {
+    -fx-background-color: -pylo-primary-soft;
+    -fx-background-radius: 12;
+}
+.assessment-objects-icon {
+    -fx-icon-color: -pylo-primary;
+    -fx-icon-size: 18px;
+}
+.assessment-objects-title {
+    -fx-text-fill: -pylo-text;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+.assessment-objects-text {
+    -fx-text-fill: #3E3656;
+    -fx-font-size: 11px;
+}
+.assessment-objects-note {
+    -fx-text-fill: #8A6A00;
+    -fx-font-size: 10px;
+}
+
+/* ===== Actions & tentatives ===== */
+.assessment-actions-card {
+    -fx-padding: 18 20;
+}
+.assessment-actions-title {
+    -fx-text-fill: -pylo-text;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+.assessment-attempts-counter {
+    -fx-background-color: -pylo-primary-soft;
+    -fx-background-radius: 20;
+    -fx-text-fill: -pylo-primary-dark;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 6 12;
+}
+.assessment-attempts-zero {
+    -fx-background-color: #FDEBEE;
+    -fx-background-radius: 20;
+    -fx-text-fill: #B23A4A;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 6 12;
+}
+.assessment-actions-text {
+    -fx-text-fill: -pylo-muted;
+    -fx-font-size: 11px;
+}
+
+/* ===== Attente de correction ===== */
+.assessment-waiting-card {
+    -fx-background-color: #FFFDF5;
+    -fx-border-color: #F0E1B5;
+    -fx-padding: 20 22;
+}
+.assessment-waiting-icon-box {
+    -fx-background-color: #FFF5D6;
+    -fx-background-radius: 14;
+}
+.assessment-waiting-icon {
+    -fx-icon-color: -pylo-gold;
+    -fx-icon-size: 22px;
+}
+.assessment-waiting-title {
+    -fx-text-fill: -pylo-text;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+.assessment-waiting-text {
+    -fx-text-fill: #5B4A12;
+    -fx-font-size: 11px;
+}
+.assessment-waiting-notice {
+    -fx-text-fill: #8A6A00;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+.assessment-waiting-bell {
+    -fx-icon-color: #B7791F;
+    -fx-icon-size: 13px;
+}
+.assessment-waiting-date {
+    -fx-text-fill: -pylo-muted;
+    -fx-font-size: 10px;
+}
+
+.assessment-link {
+    -fx-text-fill: -pylo-primary-dark;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+.assessment-link:hover {
+    -fx-underline: true;
+}

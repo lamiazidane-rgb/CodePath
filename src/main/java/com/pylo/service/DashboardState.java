@@ -30,6 +30,7 @@ public final class DashboardState {
     private final LearnerDashboardService service;
     private final ObservableList<LevelProgress> levels = FXCollections.observableArrayList();
     private final ObservableList<ActivityItem> activities = FXCollections.observableArrayList();
+    private final ObservableList<Badge> badges = FXCollections.observableArrayList();
 
     private final ObjectProperty<Period> period = new SimpleObjectProperty<>(Period.WEEK);
     private final ObjectProperty<PeriodStats> stats = new SimpleObjectProperty<>();
@@ -46,6 +47,7 @@ public final class DashboardState {
 
     public ObservableList<LevelProgress> getLevels() { return levels; }
     public ObservableList<ActivityItem> getActivities() { return activities; }
+    public ObservableList<Badge> getBadges() { return badges; }
 
     public ObjectProperty<Period> periodProperty() { return period; }
     public ObjectProperty<PeriodStats> statsProperty() { return stats; }
@@ -73,6 +75,7 @@ public final class DashboardState {
     public void reload() {
         levels.setAll(service.getLevels());
         activities.setAll(service.getRecentActivities());
+        badges.setAll(service.getBadges());
 
         currentCourse.set(service.getCurrentCourse());
         stats.set(service.getStats(period.get()));
@@ -86,6 +89,18 @@ public final class DashboardState {
     /** Ajoute une activité en tête de liste (la plus récente en premier). */
     public void addActivity(String text, ActivityType type) {
         activities.add(0, new ActivityItem(text, LocalDateTime.now().format(DATE_FORMAT), type));
+    }
+
+    /** Ajoute un objet trouvé (badge) sans créer de doublon. */
+    public boolean addFoundObject(String label) {
+        String name = "Objet trouvé — " + label;
+        boolean exists = badges.stream().anyMatch(badge -> badge.name().equals(name));
+        if (!exists) {
+            badges.add(new Badge(name, "fth-search"));
+            addActivity("Objet trouvé — " + label, ActivityType.EXERCISE);
+            return true;
+        }
+        return false;
     }
 
     /** Démo : +10 % au niveau en cours ; à 100 %, il est validé et le suivant se déverrouille. */
@@ -104,6 +119,7 @@ public final class DashboardState {
                 updated.set(index + 1, withState(updated.get(index + 1), LevelStatus.IN_PROGRESS, 0));
             }
             addActivity("Niveau « " + level.name() + " » validé", ActivityType.TEST);
+            badges.add(new Badge("Niveau " + level.name(), "fth-award"));
 
         } else {
             updated.set(index, withState(level, LevelStatus.IN_PROGRESS, newPercent));

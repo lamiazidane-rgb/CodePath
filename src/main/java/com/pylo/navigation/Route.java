@@ -7,6 +7,10 @@ package com.pylo.navigation;
 public enum Route {
     // Communes / Apprenant
     DASHBOARD("Tableau de bord"),
+    STATION_DETAIL("Station"),
+    COURSE_DETAIL("Cours"),
+    ASSESSMENT_TEST("Test de la station"),
+    ASSESSMENT_RESULT("Résultat du test"),
     MY_COURSES("Mes cours"),
     MY_EXERCISES("Exercices"),
     MY_EVALUATIONS("Évaluations"),

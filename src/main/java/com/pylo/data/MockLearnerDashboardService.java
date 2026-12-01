@@ -2,6 +2,7 @@ package com.pylo.data;
 
 import com.pylo.service.ActivityItem;
 import com.pylo.service.ActivityType;
+import com.pylo.service.Badge;
 import com.pylo.service.LearnerDashboardService;
 import com.pylo.service.LevelProgress;
 import com.pylo.service.LevelStatus;
