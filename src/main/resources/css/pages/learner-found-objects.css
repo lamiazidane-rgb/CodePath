@@ -1,0 +1,210 @@
+.objects-header {
+    -fx-background-color: linear-gradient(to right, #FFFFFF 0%, #FFF7EE 100%);
+    -fx-background-radius: 16;
+    -fx-border-color: -pylo-border;
+    -fx-border-radius: 16;
+    -fx-padding: 22 24;
+}
+
+.objects-kicker {
+    -fx-text-fill: #C2410C;
+    -fx-font-size: 9px;
+    -fx-font-weight: bold;
+}
+
+.objects-title {
+    -fx-text-fill: -pylo-text;
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+}
+
+.objects-subtitle {
+    -fx-fill: -pylo-muted;
+    -fx-font-size: 12px;
+}
+
+.objects-counter {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 12;
+    -fx-border-color: -pylo-border;
+    -fx-border-radius: 12;
+    -fx-padding: 10 14;
+    -fx-min-width: 150px;
+}
+
+.objects-counter-icon-box {
+    -fx-background-radius: 10;
+    -fx-min-width: 34px;
+    -fx-min-height: 34px;
+}
+
+.objects-counter-icon {
+    -fx-icon-size: 17px;
+}
+
+.objects-counter-warning-box {
+    -fx-background-color: #FFF0E4;
+}
+
+.objects-counter-warning .objects-counter-icon {
+    -fx-icon-color: #C2410C;
+}
+
+.objects-counter-warning .objects-counter-value {
+    -fx-text-fill: #B23A1D;
+}
+
+.objects-counter-success-box {
+    -fx-background-color: #E1F4E8;
+}
+
+.objects-counter-success .objects-counter-icon {
+    -fx-icon-color: #2E7D4F;
+}
+
+.objects-counter-success .objects-counter-value {
+    -fx-text-fill: #2E7D4F;
+}
+
+.objects-counter-value {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+.objects-counter-caption {
+    -fx-text-fill: -pylo-muted;
+    -fx-font-size: 9px;
+    -fx-font-weight: bold;
+}
+
+.objects-filter-card {
+    -fx-padding: 14 16;
+}
+
+.objects-filter-label {
+    -fx-text-fill: -pylo-muted;
+    -fx-font-size: 9px;
+    -fx-font-weight: bold;
+}
+
+.objects-filter-pill {
+    -fx-background-color: #F8F5FF;
+    -fx-background-radius: 20;
+    -fx-border-color: -pylo-border;
+    -fx-border-radius: 20;
+    -fx-text-fill: -pylo-muted;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-padding: 7 13;
+    -fx-cursor: hand;
+}
+
+.objects-filter-pill:hover {
+    -fx-background-color: -pylo-primary-soft;
+    -fx-text-fill: -pylo-primary-dark;
+}
+
+.objects-filter-pill-active {
+    -fx-background-color: -pylo-primary;
+    -fx-border-color: -pylo-primary;
+    -fx-text-fill: white;
+}
+
+.objects-filter-pill-active:hover {
+    -fx-background-color: -pylo-primary-dark;
+    -fx-text-fill: white;
+}
+
+.objects-list-hint {
+    -fx-text-fill: -pylo-muted;
+    -fx-font-size: 10px;
+}
+
+.objects-card {
+    -fx-padding: 16 18;
+}
+
+.objects-card-pending {
+    -fx-border-color: #F3C7A9;
+}
+
+.objects-card-recovered {
+    -fx-background-color: #FCFDFC;
+    -fx-border-color: #CBE7D5;
+}
+
+.objects-station-chip {
+    -fx-background-color: -pylo-primary-soft;
+    -fx-background-radius: 20;
+    -fx-text-fill: -pylo-primary-dark;
+    -fx-font-size: 9px;
+    -fx-font-weight: bold;
+    -fx-padding: 4 10;
+}
+
+.objects-type-chip,
+.objects-status-chip {
+    -fx-background-radius: 20;
+    -fx-font-size: 9px;
+    -fx-font-weight: bold;
+    -fx-padding: 4 10;
+}
+
+.objects-type-exercise {
+    -fx-background-color: #EDF3FF;
+    -fx-text-fill: #315B9A;
+}
+
+.objects-type-test {
+    -fx-background-color: #F1EDFF;
+    -fx-text-fill: -pylo-primary-dark;
+}
+
+.objects-status-pending {
+    -fx-background-color: #FFF0E4;
+    -fx-text-fill: #B23A1D;
+}
+
+.objects-status-recovered {
+    -fx-background-color: #E1F4E8;
+    -fx-text-fill: #2E7D4F;
+}
+
+.objects-date {
+    -fx-text-fill: -pylo-muted;
+    -fx-font-size: 9px;
+}
+
+.objects-prompt {
+    -fx-text-fill: -pylo-text;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.objects-card-hint {
+    -fx-text-fill: -pylo-muted;
+    -fx-font-size: 10px;
+}
+
+.objects-empty {
+    -fx-padding: 34 20;
+    -fx-alignment: center;
+}
+
+.objects-empty-icon {
+    -fx-icon-color: -pylo-muted;
+    -fx-icon-size: 26px;
+}
+
+.objects-empty-title {
+    -fx-text-fill: -pylo-text;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.objects-empty-text {
+    -fx-text-fill: -pylo-muted;
+    -fx-font-size: 11px;
+    -fx-text-alignment: center;
+    -fx-max-width: 360px;
+}

@@ -267,7 +267,12 @@ public class LearnerDashboardPage extends VBox {
 
         Label objectsTitle = new Label("Objets trouvés");
         objectsTitle.getStyleClass().add("card-heading");
-        Text objectsText = new Text("3 objets vous attendent sur votre parcours.");
+        long pendingObjects = state.pendingFoundObjectCount();
+        Text objectsText = new Text(pendingObjects == 0
+                ? "Aucune erreur à récupérer pour le moment."
+                : pendingObjects + (pendingObjects > 1
+                        ? " objets à récupérer sur votre parcours."
+                        : " objet à récupérer sur votre parcours."));
         objectsText.getStyleClass().add("objects-text");
         objectsText.setWrappingWidth(190);
         Label objectsLink = link("Retrouver mes objets →", () -> navigation.navigateTo(Route.MY_BADGES));

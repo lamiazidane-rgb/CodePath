@@ -43,7 +43,7 @@ public class LearnerStationPage extends VBox {
 
         station = stationService.getSelectedStation();
 
-        getChildren().addAll(buildBreadcrumb(), buildHeader(), buildCoursesSection());
+        getChildren().addAll(buildBreadcrumb(), buildHeader(), buildProgressCard(), buildCoursesSection());
         if (!station.exercises().isEmpty()) {
             getChildren().add(buildExercisesSection());
         }
@@ -53,13 +53,13 @@ public class LearnerStationPage extends VBox {
     private HBox buildBreadcrumb() {
         FontIcon backIcon = new FontIcon("fth-arrow-left");
         backIcon.getStyleClass().add("station-back-icon");
-        Label back = new Label("Ma Ligne");
+        Label back = new Label("Mes niveaux");
         back.getStyleClass().add("station-back-text");
         HBox backBox = new HBox(6, backIcon, back);
         backBox.getStyleClass().add("station-back-link");
         backBox.setAlignment(Pos.CENTER_LEFT);
         backBox.setCursor(Cursor.HAND);
-        backBox.setOnMouseClicked(e -> navigation.navigateTo(Route.DASHBOARD));
+        backBox.setOnMouseClicked(e -> navigation.navigateTo(Route.MY_LEVELS));
 
         Label sep = new Label("›");
         sep.getStyleClass().add("station-breadcrumb-sep");
@@ -149,6 +149,64 @@ public class LearnerStationPage extends VBox {
         return row;
     }
 
+    private VBox buildProgressCard() {
+        Label title = new Label("Progression du niveau");
+        title.getStyleClass().add("section-title");
+        Label subtitle = new Label("Un mini parcours pour voir exactement ce qu'il reste à faire.");
+        subtitle.getStyleClass().add("station-section-subtitle");
+        VBox copy = new VBox(2, title, subtitle);
+
+        HBox track = new HBox(8);
+        track.setAlignment(Pos.CENTER_LEFT);
+        track.getChildren().add(progressStep("fth-book-open", "Cours", station.coursesDone() + " / " + station.coursesTotal() + " lus", station.coursesDone() >= station.coursesTotal()));
+        track.getChildren().add(progressConnector());
+        track.getChildren().add(progressStep("fth-code", "Exercices", station.exercisesDoneCount() + " / " + station.exercisesTotalCount() + " validés", station.exercisesDoneCount() >= station.exercisesTotalCount()));
+        track.getChildren().add(progressConnector());
+        track.getChildren().add(progressStep("fth-unlock", "Test (Portillon)", stationService.testStatusLabel(station), station.gate() == LearnerStation.GateStatus.PASSED || station.status() == LearnerStation.Status.VALIDATED));
+
+        Label remaining = new Label(stationService.remainingSummary(station));
+        remaining.getStyleClass().add("station-remaining-summary");
+        remaining.setWrapText(true);
+
+        VBox card = new VBox(12, copy, track, remaining);
+        card.getStyleClass().addAll("card", "station-section", "station-progress-card");
+        return card;
+    }
+
+    private VBox progressStep(String iconLiteral, String label, String value, boolean done) {
+        FontIcon icon = new FontIcon(iconLiteral);
+        icon.getStyleClass().add("station-progress-icon");
+        StackPane iconBox = new StackPane(icon);
+        iconBox.getStyleClass().addAll("station-progress-icon-box", done ? "progress-step-done" : "progress-step-todo");
+        iconBox.setMinSize(34, 34);
+        iconBox.setPrefSize(34, 34);
+        iconBox.setMaxSize(34, 34);
+
+        Label name = new Label(label);
+        name.getStyleClass().add("station-progress-label");
+        Label val = new Label(value);
+        val.getStyleClass().add("station-progress-value");
+        val.setWrapText(true);
+
+        VBox box = new VBox(4, iconBox, name, val);
+        box.setAlignment(Pos.TOP_LEFT);
+        box.getStyleClass().add("station-progress-step");
+        HBox.setHgrow(box, Priority.ALWAYS);
+        return box;
+    }
+
+    private Region progressConnector() {
+        Region line = new Region();
+        line.getStyleClass().add("station-progress-connector");
+        line.setMinHeight(4);
+        line.setPrefHeight(4);
+        line.setMaxHeight(4);
+        line.setMinWidth(24);
+        line.setMaxWidth(80);
+        HBox.setHgrow(line, Priority.SOMETIMES);
+        return line;
+    }
+
     private VBox buildCoursesSection() {
         Label title = new Label("Cours de la station");
         title.getStyleClass().add("section-title");
@@ -174,7 +232,7 @@ public class LearnerStationPage extends VBox {
 
         Label title = new Label(course.title());
         title.getStyleClass().add("station-course-title");
-        Label meta = new Label(course.exercises() + " exercices");
+        Label meta = new Label(course.exercisesDone() + "/" + course.exercisesTotal() + " exercices réussis");
         meta.getStyleClass().add("station-course-meta");
         VBox copy = new VBox(2, title, meta);
         copy.setMinWidth(0);
@@ -392,3 +450,4 @@ public class LearnerStationPage extends VBox {
         region.setMaxSize(size, size);
     }
 }
+

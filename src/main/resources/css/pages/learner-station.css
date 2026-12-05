@@ -387,3 +387,30 @@
 .course-footer-title { -fx-text-fill: -pylo-text; -fx-font-size: 16px; -fx-font-weight: bold; }
 .course-footer-text { -fx-text-fill: -pylo-muted; -fx-font-size: 11px; }
 .course-footer-feedback { -fx-text-fill: #2E7D4F; -fx-font-size: 11px; -fx-font-weight: bold; }
+
+/* ===== Progression du niveau ===== */
+.station-progress-card { -fx-background-color: linear-gradient(to right, #FFFFFF 0%, #F8F5FF 100%); }
+.station-progress-step { -fx-min-width: 140; }
+.station-progress-icon-box { -fx-background-radius: 10; }
+.progress-step-done { -fx-background-color: #E1F4E8; }
+.progress-step-done .station-progress-icon { -fx-icon-color: #2E7D4F; -fx-icon-size: 16px; }
+.progress-step-todo { -fx-background-color: #EDE7FB; }
+.progress-step-todo .station-progress-icon { -fx-icon-color: -pylo-primary; -fx-icon-size: 16px; }
+.station-progress-label { -fx-text-fill: -pylo-text; -fx-font-size: 11px; -fx-font-weight: bold; }
+.station-progress-value { -fx-text-fill: -pylo-muted; -fx-font-size: 10px; }
+.station-progress-connector {
+    -fx-background-color: transparent;
+    -fx-border-color: #D8CEE9;
+    -fx-border-width: 3 0 0 0;
+    -fx-border-style: segments(6, 6) line-cap round;
+}
+.station-remaining-summary {
+    -fx-background-color: #FFF9E6;
+    -fx-background-radius: 10;
+    -fx-border-color: #F0E1B5;
+    -fx-border-radius: 10;
+    -fx-text-fill: #6B5600;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 10 12;
+}

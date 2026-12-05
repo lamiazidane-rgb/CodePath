@@ -1,0 +1,14 @@
+ Interface « My Results » (Historique des résultats de tests et exercices corrigés)
+Règle absolue de structure et de design : Conserve le même cadre visuel, la même navigation et les mêmes composants de cartes/tableaux que le reste de l'application.
+
+Action à effectuer pour la page My Results (Mes Résultats) :
+
+Bandeau de synthèse en haut :
+
+Affiche 3 à 4 cartes statistiques globales : moyenne générale aux tests, nombre de niveaux validés, nombre d'exercices corrigés, et taux de réussite global.
+
+Onglets ou sections distinctes :
+
+Onglet 1 — Résultats des Tests (Portillons) : Liste chronologique des tentatives de tests passés avec : nom du niveau, numéro de tentative (ex. Tentative 2/3), date, temps passé, note obtenue vs seuil requis (ex. 15 / 20 — Seuil : 14/20), et badge de statut (Validé, Non validé, ou En attente de correction), avec un bouton Voir le détail pour rouvrir l'écran récapitulatif de la tentative.
+
+Onglet 2 — Exercices corrigés : Liste des exercices soumis avec : niveau et cours associés, titre de l'exercice, type de correction (Automatique ou Corrigé par l'enseignant), statut (Réussi, À revoir, En attente), commentaire éventuel de l'enseignant et bouton Revoir l'exercice.

@@ -26,11 +26,12 @@ public final class MenuProvider {
                     new MenuEntry("Gestion des tests", "fth-check-square", Route.TESTS_MANAGEMENT));
             case LEARNER -> List.of(
                     new MenuEntry("Tableau de bord", "fth-grid", Route.DASHBOARD),
+                    new MenuEntry("Mes niveaux", "fth-map", Route.MY_LEVELS),
                     new MenuEntry("Mes cours", "fth-book-open", Route.MY_COURSES),
                     new MenuEntry("Exercices", "fth-code", Route.MY_EXERCISES),
                     new MenuEntry("Évaluations", "fth-check-square", Route.MY_EVALUATIONS),
                     new MenuEntry("Ma progression", "fth-bar-chart-2", Route.MY_PROGRESSION),
-                    new MenuEntry("Mes badges", "fth-award", Route.MY_BADGES),
+                    new MenuEntry("Objets trouvés", "fth-search", Route.MY_BADGES),
                     new MenuEntry("Notifications", "fth-bell", Route.NOTIFICATIONS,
                             SessionService.getInstance().unreadNotificationsProperty()),
                     new MenuEntry("Mon profil", "fth-user", Route.PROFILE));

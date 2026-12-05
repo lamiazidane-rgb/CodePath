@@ -31,6 +31,7 @@ public final class DashboardState {
     private final ObservableList<LevelProgress> levels = FXCollections.observableArrayList();
     private final ObservableList<ActivityItem> activities = FXCollections.observableArrayList();
     private final ObservableList<Badge> badges = FXCollections.observableArrayList();
+    private final ObservableList<FoundObject> foundObjects = FXCollections.observableArrayList();
 
     private final ObjectProperty<Period> period = new SimpleObjectProperty<>(Period.WEEK);
     private final ObjectProperty<PeriodStats> stats = new SimpleObjectProperty<>();
@@ -39,6 +40,7 @@ public final class DashboardState {
     private DashboardState(LearnerDashboardService service) {
         this.service = service;
         reload();
+        seedFoundObjects();
     }
 
     public static DashboardState getInstance() { return INSTANCE; }
@@ -48,6 +50,7 @@ public final class DashboardState {
     public ObservableList<LevelProgress> getLevels() { return levels; }
     public ObservableList<ActivityItem> getActivities() { return activities; }
     public ObservableList<Badge> getBadges() { return badges; }
+    public ObservableList<FoundObject> getFoundObjects() { return foundObjects; }
 
     public ObjectProperty<Period> periodProperty() { return period; }
     public ObjectProperty<PeriodStats> statsProperty() { return stats; }
@@ -91,16 +94,83 @@ public final class DashboardState {
         activities.add(0, new ActivityItem(text, LocalDateTime.now().format(DATE_FORMAT), type));
     }
 
-    /** Ajoute un objet trouvé (badge) sans créer de doublon. */
-    public boolean addFoundObject(String label) {
-        String name = "Objet trouvé — " + label;
-        boolean exists = badges.stream().anyMatch(badge -> badge.name().equals(name));
-        if (!exists) {
-            badges.add(new Badge(name, "fth-search"));
-            addActivity("Objet trouvé — " + label, ActivityType.EXERCISE);
-            return true;
+    /** Ajoute une erreur suivie sans créer de doublon ; une erreur récupérée peut redevenir active. */
+    public boolean addFoundObject(FoundObject object) {
+        if (object == null) {
+            return false;
+        }
+        for (int i = 0; i < foundObjects.size(); i++) {
+            FoundObject existing = foundObjects.get(i);
+            if (existing.isSameError(object)) {
+                if (existing.status() == FoundObject.Status.RECOVERED) {
+                    foundObjects.set(i, object.withStatus(FoundObject.Status.TO_RECOVER));
+                    addActivity("Objet trouvé — " + object.prompt(), activityType(object));
+                    return true;
+                }
+                return false;
+            }
+        }
+        foundObjects.add(object);
+        badges.add(new Badge("Objet trouvé — " + object.prompt(), "fth-search"));
+        addActivity("Objet trouvé — " + object.prompt(), activityType(object));
+        return true;
+    }
+
+    public boolean markFoundObjectRecovered(FoundObject.Type type, String stationNumber,
+                                            String courseTitle, String prompt) {
+        for (int i = 0; i < foundObjects.size(); i++) {
+            FoundObject object = foundObjects.get(i);
+            FoundObject target = new FoundObject(type, stationNumber, object.stationName(),
+                    courseTitle, prompt, object.occurredAt(), FoundObject.Status.TO_RECOVER);
+            if (object.isSameError(target) && object.status() == FoundObject.Status.TO_RECOVER) {
+                foundObjects.set(i, object.withStatus(FoundObject.Status.RECOVERED));
+                addActivity("Objet récupéré — " + object.prompt(), activityType(object));
+                return true;
+            }
         }
         return false;
+    }
+
+    public int markFoundObjectsRecovered(FoundObject.Type type, String stationNumber) {
+        int recovered = 0;
+        for (int i = 0; i < foundObjects.size(); i++) {
+            FoundObject object = foundObjects.get(i);
+            if (object.type() == type
+                    && object.stationNumber().equals(stationNumber)
+                    && object.status() == FoundObject.Status.TO_RECOVER) {
+                foundObjects.set(i, object.withStatus(FoundObject.Status.RECOVERED));
+                recovered++;
+            }
+        }
+        if (recovered > 0) {
+            addActivity(recovered + " objet(s) récupéré(s) — Station " + stationNumber, ActivityType.TEST);
+        }
+        return recovered;
+    }
+
+    public long pendingFoundObjectCount() {
+        return foundObjects.stream()
+                .filter(object -> object.status() == FoundObject.Status.TO_RECOVER)
+                .count();
+    }
+
+    private ActivityType activityType(FoundObject object) {
+        return object.type() == FoundObject.Type.TEST ? ActivityType.TEST : ActivityType.EXERCISE;
+    }
+
+    private void seedFoundObjects() {
+        LocalDateTime now = LocalDateTime.now();
+        foundObjects.setAll(
+                new FoundObject(FoundObject.Type.EXERCISE, "03", "Boucles", "La boucle for",
+                        "Combien de fois s'exécute for (int i = 1; i <= 5; i++) ?",
+                        now.minusDays(2), FoundObject.Status.TO_RECOVER),
+                new FoundObject(FoundObject.Type.TEST, "03", "Boucles", null,
+                        "Quelle boucle est la plus adaptée quand on connaît le nombre de répétitions ?",
+                        now.minusDays(1), FoundObject.Status.TO_RECOVER),
+                new FoundObject(FoundObject.Type.EXERCISE, "02", "Conditions", "Conditions multiples",
+                        "Quand else if est-il évalué ?",
+                        now.minusDays(5), FoundObject.Status.RECOVERED)
+        );
     }
 
     /** Démo : +10 % au niveau en cours ; à 100 %, il est validé et le suivant se déverrouille. */

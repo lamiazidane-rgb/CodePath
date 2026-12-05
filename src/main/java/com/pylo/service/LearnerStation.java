@@ -41,7 +41,19 @@ public record LearnerStation(
 
     public enum GateStatus { CLOSED, OPEN, WAITING, PASSED }
 
-    public record Course(String title, String description, String content, int exercises, CourseStatus status) {
+    public record Course(String title, String description, String content, int exercisesDone, int exercisesTotal, CourseStatus status) {
+    }
+
+    public int exercisesDoneCount() {
+        int done = courses.stream().mapToInt(Course::exercisesDone).sum();
+        if (status == Status.VALIDATED) {
+            done += (int) exercises.stream().count();
+        }
+        return done;
+    }
+
+    public int exercisesTotalCount() {
+        return courses.stream().mapToInt(Course::exercisesTotal).sum() + exercises.size();
     }
 
     public record Exercise(String title, String difficulty, int points) {

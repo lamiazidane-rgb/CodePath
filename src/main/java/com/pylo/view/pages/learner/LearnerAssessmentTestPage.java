@@ -14,6 +14,9 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.TextArea;
@@ -44,13 +47,11 @@ public class LearnerAssessmentTestPage extends VBox {
     private final Label timerLabel = new Label();
     private final HBox timerChip = new HBox(6);
     private final VBox questionHost = new VBox();
-    private final Label warning = new Label();
-    private final Button previousButton = new Button("Précédente");
-    private final Button nextButton = new Button("Suivante");
+    private final Button previousButton = new Button("← Précédent");
+    private final Button nextButton = new Button("Suivant →");
     private final Button submitButton = new Button("Envoyer");
 
     private int currentIndex;
-    private boolean confirmSubmit;
     private Timeline timer;
 
     public LearnerAssessmentTestPage() {
@@ -67,14 +68,8 @@ public class LearnerAssessmentTestPage extends VBox {
             return;
         }
 
-        warning.getStyleClass().add("assessment-warning");
-        warning.setWrapText(true);
-        warning.setMaxWidth(Double.MAX_VALUE);
-        warning.setVisible(false);
-        warning.setManaged(false);
-
-        previousButton.getStyleClass().add("station-secondary-button");
-        nextButton.getStyleClass().add("station-secondary-button");
+        previousButton.getStyleClass().addAll("station-secondary-button", "assessment-side-nav");
+        nextButton.getStyleClass().addAll("station-secondary-button", "assessment-side-nav");
         submitButton.getStyleClass().add("station-primary-button");
 
         previousButton.setOnAction(e -> showQuestion(currentIndex - 1));
@@ -96,10 +91,16 @@ public class LearnerAssessmentTestPage extends VBox {
     }
 
     private VBox buildBody() {
+        HBox questionRow = new HBox(14, previousButton, questionHost, nextButton);
+        questionRow.getStyleClass().add("assessment-question-row");
+        questionRow.setAlignment(Pos.CENTER);
+        HBox.setHgrow(questionHost, Priority.ALWAYS);
+        questionHost.setMaxWidth(Double.MAX_VALUE);
+
         VBox body = new VBox(16);
         body.getStyleClass().add("assessment-body");
         body.setMaxWidth(1000);
-        body.getChildren().addAll(questionHost, warning, buildNavigation());
+        body.getChildren().addAll(questionRow, buildNavigation());
 
         StackPane wrap = new StackPane(body);
         wrap.setAlignment(Pos.TOP_CENTER);
@@ -169,7 +170,11 @@ public class LearnerAssessmentTestPage extends VBox {
             dotRow.getChildren().add(dot);
         }
 
-        HBox actions = new HBox(8, previousButton, nextButton, spacer(), submitButton);
+        Label hint = new Label("Tu peux envoyer même si certaines questions sont vides.");
+        hint.getStyleClass().add("assessment-nav-hint");
+        hint.setWrapText(true);
+
+        HBox actions = new HBox(8, hint, spacer(), submitButton);
         actions.setAlignment(Pos.CENTER_LEFT);
 
         VBox card = new VBox(12, title, dotRow, actions);
@@ -182,9 +187,6 @@ public class LearnerAssessmentTestPage extends VBox {
             return;
         }
         currentIndex = index;
-        confirmSubmit = false;
-        submitButton.setText("Envoyer");
-        hideWarning();
         questionHost.getChildren().setAll(buildQuestion(definition.questions().get(index), index));
         counterLabel.setText("Question " + (index + 1) + " sur " + definition.questions().size());
         previousButton.setDisable(index == 0);
@@ -268,9 +270,6 @@ public class LearnerAssessmentTestPage extends VBox {
     }
 
     private void onAnswerChanged() {
-        confirmSubmit = false;
-        submitButton.setText("Envoyer");
-        hideWarning();
         refreshDots();
     }
 
@@ -292,11 +291,15 @@ public class LearnerAssessmentTestPage extends VBox {
             return;
         }
 
-        if (!forced && assessment.unansweredCount() > 0 && !confirmSubmit) {
-            confirmSubmit = true;
-            submitButton.setText("Confirmer l'envoi");
-            showWarning();
-            return;
+        int unanswered = assessment.unansweredCount();
+        if (!forced && unanswered > 0) {
+            int firstMissing = firstUnansweredIndex();
+            if (!confirmPartialSubmission(unanswered)) {
+                if (firstMissing >= 0) {
+                    showQuestion(firstMissing);
+                }
+                return;
+            }
         }
 
         stopTimer();
@@ -304,23 +307,70 @@ public class LearnerAssessmentTestPage extends VBox {
         navigation.navigateTo(Route.ASSESSMENT_RESULT);
     }
 
-    private void showWarning() {
-        List<String> missing = new ArrayList<>();
+    private int firstUnansweredIndex() {
         for (int i = 0; i < definition.questions().size(); i++) {
             if (!assessment.hasAnswer(i)) {
-                missing.add(String.format("%02d", i + 1));
+                return i;
             }
         }
-        warning.setText("Il reste " + missing.size() + " question" + (missing.size() > 1 ? "s" : "")
-                + " sans réponse : " + String.join(", ", missing)
-                + ". Clique sur Confirmer l'envoi pour valider.");
-        warning.setVisible(true);
-        warning.setManaged(true);
+        return -1;
     }
 
-    private void hideWarning() {
-        warning.setVisible(false);
-        warning.setManaged(false);
+    private boolean confirmPartialSubmission(int unanswered) {
+        ButtonType cancel = new ButtonType("Annuler", ButtonBar.ButtonData.CANCEL_CLOSE);
+        ButtonType confirm = new ButtonType("Confirmer et envoyer", ButtonBar.ButtonData.OK_DONE);
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.setTitle("Envoi du test");
+        dialog.setHeaderText(null);
+        dialog.setResizable(false);
+        if (getScene() != null) {
+            dialog.initOwner(getScene().getWindow());
+        }
+
+        FontIcon icon = new FontIcon("fth-alert-circle");
+        icon.getStyleClass().add("assessment-confirm-icon");
+        StackPane iconBox = new StackPane(icon);
+        iconBox.getStyleClass().add("assessment-confirm-icon-box");
+        fixSize(iconBox, 42);
+
+        Label title = new Label("Attention : il reste " + unanswered + " question"
+                + (unanswered > 1 ? "s" : "") + " sans réponse.");
+        title.getStyleClass().add("assessment-confirm-title");
+        title.setWrapText(true);
+        title.setMaxWidth(360);
+
+        Label text = new Label("Es-tu sûr(e) de vouloir envoyer ton test maintenant ?");
+        text.getStyleClass().add("assessment-confirm-text");
+        text.setWrapText(true);
+        text.setMaxWidth(360);
+
+        VBox copy = new VBox(6, title, text);
+        copy.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(copy, Priority.ALWAYS);
+        HBox content = new HBox(12, iconBox, copy);
+        content.getStyleClass().add("assessment-confirm-body");
+        content.setAlignment(Pos.CENTER_LEFT);
+
+        dialog.getDialogPane().setContent(content);
+        dialog.getDialogPane().getButtonTypes().addAll(cancel, confirm);
+        addDialogStylesheet(dialog, "/css/theme.css");
+        addDialogStylesheet(dialog, "/css/pages/assessment.css");
+        addDialogStylesheet(dialog, "/css/pages/learner-station.css");
+        dialog.getDialogPane().getStyleClass().add("assessment-confirm-dialog");
+
+        Button cancelButton = (Button) dialog.getDialogPane().lookupButton(cancel);
+        Button confirmButton = (Button) dialog.getDialogPane().lookupButton(confirm);
+        cancelButton.getStyleClass().add("station-secondary-button");
+        confirmButton.getStyleClass().add("station-primary-button");
+
+        return dialog.showAndWait().filter(confirm::equals).isPresent();
+    }
+
+    private void addDialogStylesheet(Dialog<?> dialog, String path) {
+        URL stylesheet = getClass().getResource(path);
+        if (stylesheet != null) {
+            dialog.getDialogPane().getStylesheets().add(stylesheet.toExternalForm());
+        }
     }
 
     private void startTimer() {

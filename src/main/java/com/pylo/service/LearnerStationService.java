@@ -120,82 +120,139 @@ public final class LearnerStationService {
         );
     }
 
+    public int validationThreshold(LearnerStation station) {
+        return "03".equals(station.number()) ? 14 : 14;
+    }
+
+    public int validationMaxScore(LearnerStation station) {
+        return "03".equals(station.number()) ? 20 : 20;
+    }
+
+    public String testStatusLabel(LearnerStation station) {
+        if (station.status() == LearnerStation.Status.VALIDATED || station.gate() == LearnerStation.GateStatus.PASSED) {
+            return "Validée";
+        }
+        return switch (station.gate()) {
+            case OPEN -> "A passer";
+            case WAITING -> "En attente de correction";
+            case CLOSED -> "Verrouillé";
+            case PASSED -> "Validé";
+        };
+    }
+
+    public String remainingSummary(LearnerStation station) {
+        if (station.status() == LearnerStation.Status.VALIDATED || station.gate() == LearnerStation.GateStatus.PASSED) {
+            return "Niveau validé. Tu peux revoir le contenu A tout moment.";
+        }
+        if (station.status() == LearnerStation.Status.LOCKED) {
+            return "Valide d'abord le niveau précédent pour débloquer cette station.";
+        }
+
+        int coursesLeft = Math.max(0, station.coursesTotal() - station.coursesDone());
+        int exercisesLeft = Math.max(0, station.exercisesTotalCount() - station.exercisesDoneCount());
+        boolean testDone = station.gate() == LearnerStation.GateStatus.PASSED;
+        boolean testWaiting = station.gate() == LearnerStation.GateStatus.WAITING;
+
+        List<String> parts = new ArrayList<>();
+        if (coursesLeft > 0) {
+            parts.add(coursesLeft + " cours A lire");
+        }
+        if (exercisesLeft > 0) {
+            parts.add(exercisesLeft + " exercice" + (exercisesLeft > 1 ? "s" : "") + " A réussir");
+        }
+        if (testWaiting) {
+            parts.add("la correction du test en attente");
+        } else if (!testDone) {
+            parts.add("le test (seuil " + validationThreshold(station) + "/" + validationMaxScore(station) + ")");
+        }
+
+        if (parts.isEmpty()) {
+            return "Tu peux passer le test pour valider ce niveau.";
+        }
+        if (parts.size() == 1) {
+            return "Il te reste " + parts.get(0) + " pour débloquer le niveau suivant.";
+        }
+        if (parts.size() == 2) {
+            return "Il te reste " + parts.get(0) + " et " + parts.get(1) + " pour débloquer le niveau suivant.";
+        }
+        return "Il te reste " + parts.get(0) + ", " + parts.get(1) + " et " + parts.get(2) + " pour débloquer le niveau suivant.";
+    }
+
     private static List<LearnerStation> buildStations() {
         LocalDate today = LocalDate.now();
 
         List<LearnerStation.Course> variables = List.of(
                 new LearnerStation.Course("Variables et types", "Comprendre comment stocker une information.",
-                        "Une variable est une boîte nommée dans laquelle ton programme range une valeur. "
-                                + "Tu vas apprendre à déclarer des nombres, du texte et des booléens, puis à les afficher.",
-                        4, LearnerStation.CourseStatus.DONE),
-                new LearnerStation.Course("Opérateurs et expressions", "Calculer et comparer des valeurs.",
-                        "Les opérateurs permettent d'additionner, de comparer ou de combiner des valeurs. "
-                                + "Tu construiras tes premières expressions utiles.",
-                        3, LearnerStation.CourseStatus.DONE),
-                new LearnerStation.Course("Lire et afficher des données", "Faire dialoguer le programme avec l'utilisateur.",
-                        "Afficher un résultat, demander une saisie et vérifier ce que l'utilisateur a tapé : "
+                        "Une variable est une boite nommee dans laquelle ton programme range une valeur. "
+                                + "Tu vas apprendre a declarer des nombres, du texte et des booleens, puis a les afficher.",
+                        4, 4, LearnerStation.CourseStatus.DONE),
+                new LearnerStation.Course("Operateurs et expressions", "Calculer et comparer des valeurs.",
+                        "Les operateurs permettent d'additionner, de comparer ou de combiner des valeurs. "
+                                + "Tu construiras tes premieres expressions utiles.",
+                        3, 3, LearnerStation.CourseStatus.DONE),
+                new LearnerStation.Course("Lire et afficher des donnees", "Faire dialoguer le programme avec l'utilisateur.",
+                        "Afficher un resultat, demander une saisie et verifier ce que l'utilisateur a tape : "
                                 + "le premier pas vers un programme interactif.",
-                        4, LearnerStation.CourseStatus.DONE)
+                        4, 4, LearnerStation.CourseStatus.DONE)
         );
 
         List<LearnerStation.Course> conditions = List.of(
-                new LearnerStation.Course("Les conditions if / else", "Prendre une décision dans le code.",
-                        "Une condition permet d'exécuter un bloc seulement si une situation est vraie. "
-                                + "Tu apprendras à écrire des choix simples et lisibles.",
-                        4, LearnerStation.CourseStatus.DONE),
+                new LearnerStation.Course("Les conditions if / else", "Prendre une decision dans le code.",
+                        "Une condition permet d'executer un bloc seulement si une situation est vraie. "
+                                + "Tu apprendras a ecrire des choix simples et lisibles.",
+                        4, 4, LearnerStation.CourseStatus.DONE),
                 new LearnerStation.Course("Conditions multiples", "Combiner plusieurs cas.",
-                        "else if et les opérateurs logiques permettent de traiter plusieurs possibilités "
+                        "else if et les operateurs logiques permettent de traiter plusieurs possibilites "
                                 + "sans empiler des conditions inutiles.",
-                        3, LearnerStation.CourseStatus.DONE),
-                new LearnerStation.Course("Pièges et bonnes pratiques", "Éviter les erreurs classiques.",
-                        "Ordre des tests, comparaisons et cas oubliés : tu vas sécuriser tes décisions "
-                                + "avec des réflexes simples.",
-                        4, LearnerStation.CourseStatus.DONE)
+                        3, 3, LearnerStation.CourseStatus.DONE),
+                new LearnerStation.Course("Pieges et bonnes pratiques", "Eviter les erreurs classiques.",
+                        "Ordre des tests, comparaisons et cas oublies : tu vas securiser tes decisions "
+                                + "avec des reflexes simples.",
+                        4, 4, LearnerStation.CourseStatus.DONE)
         );
 
         List<LearnerStation.Course> loops = List.of(
-                new LearnerStation.Course("Les bases des boucles", "Répéter une action sans se fatiguer.",
-                        "Une boucle répète une instruction tant qu'une condition est vraie. "
-                                + "Tu vas découvrir le rythme et la logique d'une répétition contrôlée.",
-                        4, LearnerStation.CourseStatus.DONE),
-                new LearnerStation.Course("La boucle for", "Parcourir une série de valeurs.",
-                        "La boucle for est idéale quand tu connais le nombre de répétitions. "
+                new LearnerStation.Course("Les bases des boucles", "Repeter une action sans se fatiguer.",
+                        "Une boucle repete une instruction tant qu'une condition est vraie. "
+                                + "Tu vas decouvrir le rythme et la logique d'une repetition controlee.",
+                        4, 4, LearnerStation.CourseStatus.DONE),
+                new LearnerStation.Course("La boucle for", "Parcourir une serie de valeurs.",
+                        "La boucle for est ideale quand tu connais le nombre de repetitions. "
                                 + "Tu vas afficher des suites, des tables et des motifs.",
-                        3, LearnerStation.CourseStatus.IN_PROGRESS),
-                new LearnerStation.Course("Boucles imbriquées & while", "Aller plus loin dans les répétitions.",
-                        "Combiner plusieurs boucles ou répéter jusqu'à une condition : "
+                        2, 3, LearnerStation.CourseStatus.IN_PROGRESS),
+                new LearnerStation.Course("Boucles imbriquees & while", "Aller plus loin dans les repetitions.",
+                        "Combiner plusieurs boucles ou repeter jusqu'a une condition : "
                                 + "tu vas construire des motifs et des parcours plus riches.",
-                        5, LearnerStation.CourseStatus.TODO)
+                        0, 5, LearnerStation.CourseStatus.TODO)
         );
 
         List<LearnerStation.Course> functions = List.of(
-                new LearnerStation.Course("Créer sa première fonction", "Donner un nom à un bloc de code.",
-                        "Une fonction regroupe des instructions réutilisables. Tu apprendras à la déclarer, "
-                                + "à l'appeler et à organiser ton programme.",
-                        4, LearnerStation.CourseStatus.TODO),
-                new LearnerStation.Course("Paramètres et valeurs de retour", "Faire circuler des informations.",
-                        "Les paramètres entrent dans la fonction et la valeur de retour en sort. "
+                new LearnerStation.Course("Creer sa premiere fonction", "Donner un nom a un bloc de code.",
+                        "Une fonction regroupe des instructions reutilisables. Tu apprendras a la declarer, "
+                                + "a l'appeler et a organiser ton programme.",
+                        0, 4, LearnerStation.CourseStatus.TODO),
+                new LearnerStation.Course("Parametres et valeurs de retour", "Faire circuler des informations.",
+                        "Les parametres entrent dans la fonction et la valeur de retour en sort. "
                                 + "Tu vas construire des fonctions vraiment utiles.",
-                        4, LearnerStation.CourseStatus.TODO),
-                new LearnerStation.Course("Portée et réutilisation", "Écrire du code propre.",
-                        "Comprendre où vivent les variables et comment réutiliser une fonction "
-                                + "sans créer de conflits.",
-                        3, LearnerStation.CourseStatus.TODO)
+                        0, 4, LearnerStation.CourseStatus.TODO),
+                new LearnerStation.Course("Portee et reutilisation", "Ecrire du code propre.",
+                        "Comprendre ou vivent les variables et comment reutiliser une fonction "
+                                + "sans creer de conflits.",
+                        0, 3, LearnerStation.CourseStatus.TODO)
         );
 
         List<LearnerStation.Course> project = List.of(
-                new LearnerStation.Course("Cadrer le projet", "Transformer une idée en plan clair.",
-                        "Découper le projet en petites étapes, choisir les fonctionnalités essentielles "
-                                + "et préparer un plan réalisable.",
-                        3, LearnerStation.CourseStatus.TODO),
+                new LearnerStation.Course("Cadrer le projet", "Transformer une idee en plan clair.",
+                        "Decouper le projet en petites etapes, choisir les fonctionnalites essentielles "
+                                + "et preparer un plan realisable.",
+                        0, 3, LearnerStation.CourseStatus.TODO),
                 new LearnerStation.Course("Construire et tester", "Passer du plan au programme.",
-                        "Tu assembleras les briques du projet et testeras chaque partie au fur et à mesure.",
-                        5, LearnerStation.CourseStatus.TODO),
-                new LearnerStation.Course("Livrer et présenter", "Finaliser et partager.",
-                        "Derniers réglages, vérifications et présentation : ton projet est prêt à être montré.",
-                        2, LearnerStation.CourseStatus.TODO)
+                        "Tu assembleras les briques du projet et testeras chaque partie au fur et a mesure.",
+                        0, 5, LearnerStation.CourseStatus.TODO),
+                new LearnerStation.Course("Livrer et presenter", "Finaliser et partager.",
+                        "Derniers reglages, verifications et presentation : ton projet est pret a etre montre.",
+                        0, 2, LearnerStation.CourseStatus.TODO)
         );
-
         return List.of(
                 new LearnerStation("01", "Variables & Types", "fth-code", LearnerStation.Status.VALIDATED,
                         3, 3, "Débutant",
@@ -213,7 +270,7 @@ public final class LearnerStationService {
 
                 new LearnerStation("03", "Boucles", "fth-repeat", LearnerStation.Status.CURRENT,
                         2, 3, "Intermédiaire",
-                        "Répéter des actions et donner du rythme à tes programmes.",
+                        "Répéter des actions et donner du rythme A tes programmes.",
                         List.of("Boucles for", "Boucles while", "Répétitions imbriquées"),
                         today.minusDays(6), today.plusDays(15),
                         loops,
@@ -239,3 +296,4 @@ public final class LearnerStationService {
         );
     }
 }
+

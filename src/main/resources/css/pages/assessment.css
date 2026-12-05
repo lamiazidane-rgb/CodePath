@@ -161,10 +161,46 @@
     -fx-font-size: 11px;
     -fx-padding: 10 14;
 }
+.assessment-confirm-dialog {
+    -fx-background-color: -pylo-surface;
+}
+.assessment-confirm-body {
+    -fx-padding: 4 4 10 4;
+}
+.assessment-confirm-icon-box {
+    -fx-background-color: #FFF5D6;
+    -fx-background-radius: 12;
+}
+.assessment-confirm-icon {
+    -fx-icon-color: #8A6A00;
+    -fx-icon-size: 20px;
+}
+.assessment-confirm-title {
+    -fx-text-fill: -pylo-text;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+.assessment-confirm-text {
+    -fx-text-fill: -pylo-muted;
+    -fx-font-size: 12px;
+}
 
 /* ===== Navigation ===== */
+.assessment-question-row {
+    -fx-alignment: center;
+}
+.assessment-side-nav {
+    -fx-min-width: 112;
+    -fx-pref-width: 112;
+    -fx-padding: 10 14;
+    -fx-font-size: 11px;
+}
 .assessment-nav-card {
     -fx-padding: 16 20;
+}
+.assessment-nav-hint {
+    -fx-text-fill: -pylo-muted;
+    -fx-font-size: 10px;
 }
 .assessment-nav-title {
     -fx-text-fill: -pylo-text;

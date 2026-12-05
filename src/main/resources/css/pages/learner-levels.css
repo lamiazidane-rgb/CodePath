@@ -1,0 +1,98 @@
+.page-title { -fx-text-fill: -pylo-text; -fx-font-size: 24px; -fx-font-weight: bold; }
+.levels-subtitle { -fx-fill: -pylo-muted; -fx-font-size: 12px; }
+.levels-map-card { -fx-padding: 18 22; -fx-background-color: linear-gradient(to bottom, #FFFFFF 0%, #FAF7FF 100%); }
+.levels-map-subtitle { -fx-text-fill: -pylo-muted; -fx-font-size: 11px; }
+
+.levels-line { -fx-background-radius: 6; -fx-border-radius: 6; }
+.levels-connector {
+    -fx-background-color: transparent;
+    -fx-border-color: -pylo-primary;
+    -fx-border-width: 0 4 0 0;
+    -fx-border-style: segments(6, 6) line-cap round;
+}
+.levels-connector-todo { -fx-border-color: #D8CEE9; }
+.levels-connector-active { -fx-border-color: -pylo-primary; }
+
+.route-line-done {
+    -fx-background-color: transparent;
+    -fx-border-color: #39A96B;
+    -fx-border-width: 3 0 0 0;
+    -fx-border-style: segments(8, 8) line-cap round;
+}
+.route-line-current {
+    -fx-background-color: transparent;
+    -fx-border-color: -pylo-primary;
+    -fx-border-width: 3 0 0 0;
+    -fx-border-style: segments(8, 8) line-cap round;
+}
+.route-line-todo {
+    -fx-background-color: transparent;
+    -fx-border-color: #D8CEE9;
+    -fx-border-width: 3 0 0 0;
+    -fx-border-style: segments(8, 8) line-cap round;
+}
+
+.route-dot { -fx-background-radius: 50; -fx-border-radius: 50; }
+.route-dot-validated { -fx-background-color: #E1F4E8; -fx-border-color: #39A96B; -fx-border-width: 2; }
+.route-dot-validated .route-dot-icon { -fx-icon-color: #2E7D4F; -fx-icon-size: 20px; }
+.route-dot-current {
+    -fx-background-color: -pylo-primary;
+    -fx-border-color: -pylo-accent;
+    -fx-border-width: 3;
+    -fx-effect: dropshadow(gaussian, rgba(123,47,247,0.28), 14, 0, 0, 2);
+}
+.route-dot-current .route-dot-icon { -fx-icon-color: white; -fx-icon-size: 20px; }
+.route-dot-locked { -fx-background-color: #F2F0F7; -fx-border-color: #D9D3E6; -fx-border-width: 2; }
+.route-dot-locked .route-dot-icon { -fx-icon-color: #8B84A6; -fx-icon-size: 18px; }
+
+.route-station-number { -fx-text-fill: -pylo-muted; -fx-font-size: 9px; -fx-font-weight: bold; }
+.route-station-name { -fx-text-fill: -pylo-text; -fx-font-size: 13px; -fx-font-weight: bold; -fx-text-alignment: center; }
+.route-station-current .route-station-name { -fx-text-fill: -pylo-primary-dark; }
+.route-station-clickable:hover { -fx-opacity: 0.92; }
+
+.route-stamp {
+    -fx-background-color: #E1F4E8;
+    -fx-background-radius: 4;
+    -fx-border-color: #39A96B;
+    -fx-border-radius: 4;
+    -fx-text-fill: #2E7D4F;
+    -fx-font-size: 9px;
+    -fx-font-weight: bold;
+    -fx-padding: 2 8;
+    -fx-rotate: -5;
+}
+.route-here {
+    -fx-background-color: -pylo-primary;
+    -fx-background-radius: 20;
+    -fx-text-fill: white;
+    -fx-font-size: 9px;
+    -fx-font-weight: bold;
+    -fx-padding: 3 10;
+}
+.route-progress { -fx-text-fill: -pylo-muted; -fx-font-size: 10px; -fx-text-alignment: center; }
+.route-locked-label { -fx-text-fill: #8B84A6; -fx-font-size: 10px; -fx-font-weight: bold; }
+.route-counter {
+    -fx-background-color: -pylo-primary-soft;
+    -fx-background-radius: 20;
+    -fx-text-fill: -pylo-primary-dark;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-padding: 6 12;
+}
+
+.treasure-halo { -fx-fill: #FFF4C7; }
+.treasure-ring { -fx-fill: -pylo-accent; -fx-stroke: #E0A800; -fx-stroke-width: 2; }
+.treasure-icon { -fx-icon-color: #7A5600; -fx-icon-size: 24px; }
+
+.levels-info-card { -fx-padding: 16 18; }
+.levels-info-title { -fx-text-fill: -pylo-text; -fx-font-size: 13px; -fx-font-weight: bold; }
+.levels-info-text { -fx-text-fill: -pylo-muted; -fx-font-size: 11px; }
+.levels-locked-badge {
+    -fx-background-color: #F2F0F7;
+    -fx-background-radius: 8;
+    -fx-text-fill: #6B6585;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-padding: 4 10;
+}
+.levels-info-box { -fx-padding: 2 0 0 0; }

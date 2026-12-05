@@ -138,7 +138,7 @@ public final class NavigationMenuModel {
     private static List<NavGroup> buildStudentMenu(List<MenuEntry> entries) {
         MenuEntry dashboard   = findEntry(entries, Route.DASHBOARD, "dashboard", "tableau", "accueil");
         MenuEntry courses     = findEntry(entries, null, "course", "cours");
-        MenuEntry myLevels    = findEntry(entries, null, "level", "niveau", "parcours");
+        MenuEntry myLevels    = findEntry(entries, Route.MY_LEVELS, "level", "niveau", "parcours");
         MenuEntry exercises   = findEntry(entries, null, "exerc", "tp", "pratiq");
         MenuEntry submissions = findEntry(entries, null, "submis", "soumis", "rendu", "travau");
         MenuEntry tests       = findEntry(entries, null, "test", "quiz", "exam", "eval");
@@ -158,7 +158,7 @@ public final class NavigationMenuModel {
                 null, null,
                 List.of(
                         sub("courses", "Courses", "Consulter vos cours disponibles", "fth-book", courses, "course", "cours"),
-                        sub("my-levels", "My Levels", "Suivre vos niveaux et progression", "fth-layers", myLevels, "level", "niveau", "parcours")
+                        sub("my-levels", "My Levels", "Suivre vos niveaux et progression", "fth-map", myLevels, "level", "niveau", "parcours")
                 )
         ));
 

@@ -259,7 +259,14 @@ public final class LearnerAssessmentService {
                     correctAnswers++;
                 } else {
                     wrongAnswers++;
-                    dashboardState.addFoundObject("Question " + (i + 1) + " - Station " + station.number());
+                    dashboardState.addFoundObject(new FoundObject(
+                            FoundObject.Type.TEST,
+                            station.number(),
+                            station.name(),
+                            null,
+                            question.prompt(),
+                            submittedAt,
+                            FoundObject.Status.TO_RECOVER));
                 }
             } else if (value != null && !value.isBlank()) {
                 manualAnswer = true;
@@ -311,6 +318,7 @@ public final class LearnerAssessmentService {
         switch (status) {
             case VALIDATED -> {
                 dashboardState.addActivity("Test validé - Station " + station.number(), ActivityType.TEST);
+                dashboardState.markFoundObjectsRecovered(FoundObject.Type.TEST, station.number());
                 stationService.markStationValidated(station);
                 station = findStation(station.number());
             }

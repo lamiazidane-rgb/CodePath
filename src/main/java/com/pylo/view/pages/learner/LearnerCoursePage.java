@@ -4,6 +4,7 @@ import com.pylo.navigation.NavigationService;
 import com.pylo.navigation.Route;
 import com.pylo.service.ActivityType;
 import com.pylo.service.DashboardState;
+import com.pylo.service.FoundObject;
 import com.pylo.service.LearnerCourseContent;
 import com.pylo.service.LearnerStation;
 import com.pylo.service.LearnerStationService;
@@ -30,6 +31,7 @@ import javafx.util.Duration;
 import org.kordamp.ikonli.javafx.FontIcon;
 
 import java.net.URL;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -131,7 +133,7 @@ public class LearnerCoursePage extends VBox {
 
         Label status = new Label(course.status().getLabel());
         status.getStyleClass().addAll("station-course-status", courseStatusTone(course.status()));
-        Label exercises = new Label(course.exercises() + " exercices");
+        Label exercises = new Label(course.exercisesDone() + "/" + course.exercisesTotal() + " exercices réussis");
         exercises.getStyleClass().add("station-meta-pill");
         HBox meta = new HBox(8, status, exercises);
         meta.setAlignment(Pos.CENTER_LEFT);
@@ -464,12 +466,21 @@ public class LearnerCoursePage extends VBox {
                 next.setVisible(true);
                 next.setManaged(true);
                 dashboardState.addActivity("Exercice réussi — " + quiz.title(), ActivityType.EXERCISE);
+                dashboardState.markFoundObjectRecovered(
+                        FoundObject.Type.EXERCISE, station.number(), course.title(), quiz.prompt());
             } else {
                 check.setVisible(false);
                 check.setManaged(false);
                 retry.setVisible(true);
                 retry.setManaged(true);
-                boolean added = dashboardState.addFoundObject(quiz.title());
+                boolean added = dashboardState.addFoundObject(new FoundObject(
+                        FoundObject.Type.EXERCISE,
+                        station.number(),
+                        station.name(),
+                        course.title(),
+                        quiz.prompt(),
+                        LocalDateTime.now(),
+                        FoundObject.Status.TO_RECOVER));
                 String message = "Ce n'est pas la bonne réponse. Réessaie !"
                         + (added ? " Un objet a été ajouté à tes Objets trouvés." : "");
                 showFeedback(feedback, message, "course-feedback-error");

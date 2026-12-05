@@ -4,6 +4,8 @@ import com.pylo.view.pages.learner.LearnerAssessmentResultPage;
 import com.pylo.view.pages.learner.LearnerAssessmentTestPage;
 import com.pylo.view.pages.learner.LearnerCoursePage;
 import com.pylo.view.pages.learner.LearnerDashboardPage;
+import com.pylo.view.pages.learner.LearnerFoundObjectsPage;
+import com.pylo.view.pages.learner.LearnerLevelsPage;
 import com.pylo.view.pages.learner.LearnerStationPage;
 import com.pylo.view.pages.admin.AdminDashboardPage;
 import com.pylo.view.pages.teacher.cours.CoursView;
@@ -33,10 +35,12 @@ public final class PageRegistry {
 
         // ======== APPRENANT ========
         register(Role.LEARNER, Route.DASHBOARD, LearnerDashboardPage::new);
+        register(Role.LEARNER, Route.MY_LEVELS, LearnerLevelsPage::new);
         register(Role.LEARNER, Route.STATION_DETAIL, LearnerStationPage::new);
         register(Role.LEARNER, Route.COURSE_DETAIL, LearnerCoursePage::new);
         register(Role.LEARNER, Route.ASSESSMENT_TEST, LearnerAssessmentTestPage::new);
         register(Role.LEARNER, Route.ASSESSMENT_RESULT, LearnerAssessmentResultPage::new);
+        register(Role.LEARNER, Route.MY_BADGES, LearnerFoundObjectsPage::new);
 
         // ======== ENSEIGNANT ========
         register(Role.TEACHER, Route.DASHBOARD, DashboardView::new);
