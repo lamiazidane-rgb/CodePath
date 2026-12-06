@@ -157,7 +157,7 @@ public final class NavigationMenuModel {
                 "my-learning", "My Learning", "fth-book-open",
                 null, null,
                 List.of(
-                        sub("courses", "Courses", "Consulter vos cours disponibles", "fth-book", courses, "course", "cours"),
+                        sub("formations", "Formations", "Découvrir les parcours des enseignants", "fth-book", courses, "course", "cours", "formation"),
                         sub("my-levels", "My Levels", "Suivre vos niveaux et progression", "fth-map", myLevels, "level", "niveau", "parcours")
                 )
         ));

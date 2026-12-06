@@ -14,6 +14,7 @@ public final class LearnerStationService {
     private final List<LearnerStation> stations;
     private final ObjectProperty<LearnerStation> selectedStation = new SimpleObjectProperty<>();
     private final ObjectProperty<LearnerStation.Course> selectedCourse = new SimpleObjectProperty<>();
+    private int selectedExerciseIndex = -1;
 
     private LearnerStationService() {
         stations = new ArrayList<>(buildStations());
@@ -40,6 +41,7 @@ public final class LearnerStationService {
 
     public void openStation(LearnerStation station) {
         selectedStation.set(station);
+        selectedExerciseIndex = -1;
         if (selectedCourse.get() != null && !station.courses().contains(selectedCourse.get())) {
             selectedCourse.set(null);
         }
@@ -55,6 +57,19 @@ public final class LearnerStationService {
 
     public void openCourse(LearnerStation.Course course) {
         selectedCourse.set(course);
+        selectedExerciseIndex = -1;
+    }
+
+    public void openExercise(LearnerStation station, LearnerStation.Course course, int exerciseIndex) {
+        openStation(station);
+        openCourse(course);
+        selectedExerciseIndex = exerciseIndex;
+    }
+
+    public int consumeSelectedExerciseIndex() {
+        int index = selectedExerciseIndex;
+        selectedExerciseIndex = -1;
+        return index;
     }
 
     public LearnerStation getNextStation(LearnerStation station) {

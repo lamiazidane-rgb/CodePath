@@ -1,0 +1,58 @@
+.formations-header {
+    -fx-background-color: linear-gradient(to right, #FFFFFF 0%, #F4F0FF 100%);
+    -fx-background-radius: 16; -fx-border-color: -pylo-border; -fx-border-radius: 16; -fx-padding: 22 24;
+}
+.formations-kicker { -fx-text-fill: -pylo-primary; -fx-font-size: 9px; -fx-font-weight: bold; }
+.formations-title { -fx-text-fill: -pylo-text; -fx-font-size: 26px; -fx-font-weight: bold; }
+.formations-subtitle { -fx-fill: -pylo-muted; -fx-font-size: 12px; }
+
+.formations-current-banner { -fx-padding: 16 18; }
+.formations-current-icon-box { -fx-background-color: -pylo-primary-soft; -fx-background-radius: 12; -fx-alignment: center; }
+.formations-current-icon { -fx-icon-color: -pylo-primary-dark; -fx-icon-size: 20px; }
+.formations-current-title { -fx-text-fill: -pylo-text; -fx-font-size: 14px; -fx-font-weight: bold; }
+.formations-current-rule { -fx-text-fill: -pylo-muted; -fx-font-size: 11px; }
+.formations-state-badge { -fx-background-radius: 20; -fx-padding: 6 12; -fx-font-size: 10px; -fx-font-weight: bold; }
+.formations-state-locked { -fx-background-color: #FFF0E4; -fx-text-fill: #B23A1D; }
+.formations-state-done { -fx-background-color: #E1F4E8; -fx-text-fill: #2E7D4F; }
+
+.formation-card { -fx-padding: 16 16; }
+.formation-card-current { -fx-border-color: -pylo-primary; -fx-border-width: 1.5; }
+.formations-level-chip { -fx-background-color: #F3F0FA; -fx-background-radius: 20; -fx-text-fill: -pylo-muted; -fx-font-size: 9px; -fx-font-weight: bold; -fx-padding: 4 10; }
+.formations-card-badge { -fx-background-radius: 20; -fx-padding: 4 10; -fx-font-size: 9px; -fx-font-weight: bold; }
+.formations-badge-current { -fx-background-color: #EDE7FB; -fx-text-fill: -pylo-primary-dark; }
+.formations-badge-other { -fx-background-color: #F3F0FA; -fx-text-fill: -pylo-muted; }
+.formations-card-title { -fx-text-fill: -pylo-text; -fx-font-size: 16px; -fx-font-weight: bold; }
+.formations-teacher { -fx-text-fill: -pylo-primary-dark; -fx-font-size: 10px; -fx-font-weight: bold; }
+.formations-desc { -fx-fill: -pylo-muted; -fx-font-size: 11px; }
+.formations-meta-icon { -fx-icon-color: -pylo-primary; -fx-icon-size: 12px; }
+.formations-meta-text { -fx-text-fill: -pylo-muted; -fx-font-size: 9px; -fx-font-weight: bold; }
+.formations-rating { -fx-text-fill: #8A6A00; -fx-font-size: 10px; -fx-font-weight: bold; }
+.formations-skill-chip { -fx-background-color: -pylo-primary-soft; -fx-background-radius: 20; -fx-text-fill: -pylo-primary-dark; -fx-font-size: 9px; -fx-font-weight: bold; -fx-padding: 4 10; }
+.formations-enroll-locked { -fx-opacity: 0.85; }
+
+.formation-detail { -fx-padding: 18 20; }
+.formations-detail-teacher { -fx-text-fill: -pylo-muted; -fx-font-size: 11px; }
+.formations-block-title { -fx-text-fill: -pylo-text; -fx-font-size: 12px; -fx-font-weight: bold; }
+.formations-block-text { -fx-text-fill: -pylo-muted; -fx-font-size: 11px; }
+.formations-list-icon { -fx-icon-color: #2E7D4F; -fx-icon-size: 12px; }
+
+.formation-map { -fx-background-color: #FBF8FF; -fx-background-radius: 12; -fx-border-color: -pylo-border; -fx-border-radius: 12; -fx-padding: 14 14; }
+.formation-map-dot {
+    -fx-min-width: 28px; -fx-min-height: 28px; -fx-max-width: 28px; -fx-max-height: 28px;
+    -fx-background-color: -pylo-primary-soft; -fx-background-radius: 20; -fx-border-color: -pylo-primary; -fx-border-radius: 20;
+    -fx-alignment: center; -fx-text-fill: -pylo-primary-dark; -fx-font-size: 10px; -fx-font-weight: bold;
+}
+.formation-map-dot-final { -fx-background-color: #FFF6D8; -fx-border-color: -pylo-accent; -fx-text-fill: #8A6A00; }
+.formation-map-line { -fx-background-color: #D9CEF2; }
+.formation-map-name { -fx-text-fill: -pylo-text; -fx-font-size: 11px; -fx-font-weight: bold; }
+.formation-map-threshold { -fx-text-fill: -pylo-muted; -fx-font-size: 9px; }
+
+.formation-modal-pane {
+    -fx-background-color: transparent;
+}
+.formation-modal-pane > .button-bar > .container {
+    -fx-padding: 10 0 0 0;
+}
+.formation-modal-pane .formation-detail {
+    -fx-background-color: -pylo-surface;
+}
