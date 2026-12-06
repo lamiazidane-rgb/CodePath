@@ -1,0 +1,118 @@
+.exercises-header {
+    -fx-background-color: linear-gradient(to right, #FFFFFF 0%, #F4F0FF 100%);
+    -fx-background-radius: 16;
+    -fx-border-color: -pylo-border;
+    -fx-border-radius: 16;
+    -fx-padding: 22 24;
+}
+
+.exercises-kicker { -fx-text-fill: -pylo-primary; -fx-font-size: 9px; -fx-font-weight: bold; }
+.exercises-title { -fx-text-fill: -pylo-text; -fx-font-size: 26px; -fx-font-weight: bold; }
+.exercises-subtitle { -fx-fill: -pylo-muted; -fx-font-size: 12px; }
+
+.exercises-summary-pill {
+    -fx-background-color: -pylo-primary-soft;
+    -fx-background-radius: 20;
+    -fx-text-fill: -pylo-primary-dark;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-padding: 8 14;
+}
+
+.exercises-filter-card { -fx-padding: 14 16; }
+.exercises-filter-label { -fx-text-fill: -pylo-muted; -fx-font-size: 9px; -fx-font-weight: bold; }
+
+.exercises-filter-pill {
+    -fx-background-color: #F8F5FF;
+    -fx-background-radius: 20;
+    -fx-border-color: -pylo-border;
+    -fx-border-radius: 20;
+    -fx-text-fill: -pylo-muted;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-padding: 7 13;
+    -fx-cursor: hand;
+}
+.exercises-filter-pill:hover { -fx-background-color: -pylo-primary-soft; -fx-text-fill: -pylo-primary-dark; }
+.exercises-filter-pill-active {
+    -fx-background-color: -pylo-primary;
+    -fx-border-color: -pylo-primary;
+    -fx-text-fill: white;
+}
+.exercises-filter-pill-active:hover { -fx-background-color: -pylo-primary-dark; -fx-text-fill: white; }
+
+.exercises-search {
+    -fx-background-color: #F8F5FF;
+    -fx-background-radius: 12;
+    -fx-border-color: -pylo-border;
+    -fx-border-radius: 12;
+    -fx-padding: 8 12;
+}
+.exercises-search.focused { -fx-border-color: -pylo-primary; }
+.exercises-search-icon { -fx-icon-color: -pylo-primary; -fx-icon-size: 14px; }
+.exercises-search-field {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-text-fill: -pylo-text;
+    -fx-prompt-text-fill: -pylo-muted;
+    -fx-font-size: 12px;
+    -fx-padding: 0;
+}
+.exercises-search-field:focused { -fx-background-color: transparent; -fx-background-insets: 0; }
+
+.exercises-list-hint { -fx-text-fill: -pylo-muted; -fx-font-size: 10px; }
+
+.exercises-station-card { -fx-padding: 16 18; }
+.exercises-station-card-locked { -fx-background-color: #FBFAFD; }
+.exercises-station-icon-box {
+    -fx-background-color: -pylo-primary-soft;
+    -fx-background-radius: 10;
+}
+.exercises-station-icon { -fx-icon-color: -pylo-primary; -fx-icon-size: 16px; }
+.exercises-station-name { -fx-text-fill: -pylo-text; -fx-font-size: 14px; -fx-font-weight: bold; }
+.exercises-station-count { -fx-text-fill: -pylo-muted; -fx-font-size: 10px; }
+.exercises-lock-icon { -fx-icon-color: #8B84A6; -fx-icon-size: 13px; }
+.exercises-lock-text { -fx-text-fill: #8B84A6; -fx-font-size: 10px; -fx-font-weight: bold; }
+
+.exercises-card { -fx-padding: 14 16; }
+.exercises-card-locked {
+    -fx-opacity: 0.62;
+    -fx-background-color: #F7F5FB;
+}
+.exercises-card-success { -fx-border-color: #CBE7D5; }
+.exercises-card-review { -fx-border-color: #F3C7A9; }
+.exercises-card-pending { -fx-border-color: #F0E1B5; }
+
+.exercises-type-chip,
+.exercises-status-chip {
+    -fx-background-radius: 20;
+    -fx-font-size: 9px;
+    -fx-font-weight: bold;
+    -fx-padding: 4 10;
+}
+.exercises-type-qcm { -fx-background-color: #EAF0FF; -fx-text-fill: #315B9A; }
+.exercises-type-python { -fx-background-color: #F0EBFF; -fx-text-fill: -pylo-primary-dark; }
+.exercises-type-open { -fx-background-color: #FFF5D6; -fx-text-fill: #8A6A00; }
+
+.exercises-status-todo { -fx-background-color: #EEEAF6; -fx-text-fill: #6B6585; }
+.exercises-status-success { -fx-background-color: #E1F4E8; -fx-text-fill: #2E7D4F; }
+.exercises-status-review { -fx-background-color: #FFF0E4; -fx-text-fill: #B23A1D; }
+.exercises-status-pending { -fx-background-color: #FFF5D6; -fx-text-fill: #8A6A00; }
+
+.exercises-card-title { -fx-text-fill: -pylo-text; -fx-font-size: 14px; -fx-font-weight: bold; }
+.exercises-meta-icon { -fx-icon-color: -pylo-primary; -fx-icon-size: 11px; }
+.exercises-meta-text { -fx-text-fill: -pylo-muted; -fx-font-size: 10px; }
+
+.exercises-empty {
+    -fx-padding: 34 20;
+    -fx-alignment: center;
+}
+.exercises-empty-icon { -fx-icon-color: -pylo-muted; -fx-icon-size: 26px; }
+.exercises-empty-title { -fx-text-fill: -pylo-text; -fx-font-size: 14px; -fx-font-weight: bold; }
+.exercises-empty-text {
+    -fx-text-fill: -pylo-muted;
+    -fx-font-size: 11px;
+    -fx-text-alignment: center;
+    -fx-max-width: 360px;
+}

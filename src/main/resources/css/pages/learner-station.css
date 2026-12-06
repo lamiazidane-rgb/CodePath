@@ -380,6 +380,20 @@
 .course-complete-icon { -fx-icon-color: #2E7D4F; -fx-icon-size: 20px; }
 .course-complete-title { -fx-text-fill: #2E7D4F; -fx-font-size: 13px; -fx-font-weight: bold; }
 .course-complete-text { -fx-text-fill: #4B6B58; -fx-font-size: 11px; }
+.course-exercise-target {
+    -fx-background-color: #FFFDF5;
+    -fx-border-color: -pylo-primary;
+    -fx-border-width: 1.5;
+    -fx-effect: dropshadow(gaussian, rgba(123, 47, 247, 0.12), 10, 0, 0, 2);
+}
+.course-exercise-target-chip {
+    -fx-background-color: -pylo-primary;
+    -fx-background-radius: 20;
+    -fx-text-fill: white;
+    -fx-font-size: 9px;
+    -fx-font-weight: bold;
+    -fx-padding: 3 10;
+}
 
 .course-footer {
     -fx-background-color: linear-gradient(to right, #FFFFFF 0%, #F7F1FF 100%);

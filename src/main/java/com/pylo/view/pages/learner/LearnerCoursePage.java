@@ -4,16 +4,22 @@ import com.pylo.navigation.NavigationService;
 import com.pylo.navigation.Route;
 import com.pylo.service.ActivityType;
 import com.pylo.service.DashboardState;
+import com.pylo.service.ExerciseSubmission;
 import com.pylo.service.FoundObject;
 import com.pylo.service.LearnerCourseContent;
+import com.pylo.service.LearnerResultsState;
 import com.pylo.service.LearnerStation;
 import com.pylo.service.LearnerStationService;
 import javafx.animation.PauseTransition;
+import javafx.application.Platform;
+import javafx.geometry.Bounds;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
+import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleGroup;
@@ -48,6 +54,7 @@ public class LearnerCoursePage extends VBox {
     private final LearnerStationService stationService = LearnerStationService.getInstance();
     private final NavigationService navigation = NavigationService.getInstance();
     private final DashboardState dashboardState = DashboardState.getInstance();
+    private final LearnerResultsState resultsState = LearnerResultsState.getInstance();
     private final LearnerStation station;
     private final LearnerStation.Course course;
     private final LearnerCourseContent content;
@@ -55,7 +62,9 @@ public class LearnerCoursePage extends VBox {
 
     private final VBox practiceHost = new VBox(10);
     private final Label practiceProgress = new Label();
+    private VBox practiceCard;
     private int exerciseIndex;
+    private int targetExercise = -1;
 
     public LearnerCoursePage() {
         super(16);
@@ -71,6 +80,7 @@ public class LearnerCoursePage extends VBox {
         course = stationService.getSelectedCourse();
         content = course == null ? null : LearnerCourseContent.forCourse(course);
         quizzes = content == null ? List.of() : content.exercises();
+        targetExercise = stationService.consumeSelectedExerciseIndex();
 
         getChildren().add(buildBreadcrumb());
         if (course == null || content == null) {
@@ -389,18 +399,47 @@ public class LearnerCoursePage extends VBox {
     private VBox buildPracticeCard() {
         practiceHost.setMinWidth(0);
         practiceProgress.getStyleClass().add("course-exercise-progress");
-        VBox card = new VBox(12,
+        practiceCard = new VBox(12,
                 sectionHeader("fth-play-circle", "À toi de jouer",
                         "Un exercice à la fois, avec une vérification immédiate"),
                 practiceProgress,
                 practiceHost);
-        card.getStyleClass().addAll("card", "station-section", "course-practice-card");
+        practiceCard.getStyleClass().addAll("card", "station-section", "course-practice-card");
         if (quizzes.isEmpty()) {
             practiceProgress.setText("Aucun exercice pour ce cours.");
         } else {
-            showExercise(0);
+            int start = targetExercise >= 0 && targetExercise < quizzes.size() ? targetExercise : 0;
+            showExercise(start);
+            if (targetExercise >= 0) {
+                scrollToPractice();
+            }
         }
-        return card;
+        return practiceCard;
+    }
+
+    private void scrollToPractice() {
+        Platform.runLater(() -> Platform.runLater(() -> {
+            if (practiceCard == null) {
+                return;
+            }
+            Parent parent = practiceCard.getParent();
+            while (parent != null && !(parent instanceof ScrollPane)) {
+                parent = parent.getParent();
+            }
+            if (!(parent instanceof ScrollPane scroll) || !(scroll.getContent() instanceof Parent contentNode)) {
+                return;
+            }
+            contentNode.applyCss();
+            contentNode.layout();
+            Bounds targetBounds = practiceCard.localToScene(practiceCard.getBoundsInLocal());
+            Bounds contentBounds = contentNode.localToScene(contentNode.getBoundsInLocal());
+            double offset = targetBounds.getMinY() - contentBounds.getMinY() - 24;
+            double scrollable = contentNode.getBoundsInLocal().getHeight()
+                    - scroll.getViewportBounds().getHeight();
+            if (scrollable > 0) {
+                scroll.setVvalue(Math.max(0, Math.min(1, offset / scrollable)));
+            }
+        }));
     }
 
     private void showExercise(int index) {
@@ -408,9 +447,16 @@ public class LearnerCoursePage extends VBox {
         practiceHost.getChildren().clear();
         practiceProgress.setText("Exercice " + (index + 1) + " sur " + quizzes.size());
         LearnerCourseContent.Quiz quiz = quizzes.get(index);
-        practiceHost.getChildren().add(quiz.teacherReview()
+        VBox exerciseCard = quiz.teacherReview()
                 ? buildTeacherExercise(quiz)
-                : buildQuizExercise(quiz));
+                : buildQuizExercise(quiz);
+        if (index == targetExercise) {
+            Label target = new Label("Exercice sélectionné");
+            target.getStyleClass().add("course-exercise-target-chip");
+            exerciseCard.getChildren().add(0, target);
+            exerciseCard.getStyleClass().add("course-exercise-target");
+        }
+        practiceHost.getChildren().add(exerciseCard);
     }
 
     private VBox buildQuizExercise(LearnerCourseContent.Quiz quiz) {
@@ -468,6 +514,10 @@ public class LearnerCoursePage extends VBox {
                 dashboardState.addActivity("Exercice réussi — " + quiz.title(), ActivityType.EXERCISE);
                 dashboardState.markFoundObjectRecovered(
                         FoundObject.Type.EXERCISE, station.number(), course.title(), quiz.prompt());
+                resultsState.addExerciseSubmission(new ExerciseSubmission(
+                        station.number(), station.name(), course.title(), quiz.title(),
+                        ExerciseSubmission.CorrectionType.AUTOMATIC, ExerciseSubmission.Status.SUCCESS,
+                        null, LocalDateTime.now()));
             } else {
                 check.setVisible(false);
                 check.setManaged(false);
@@ -481,6 +531,12 @@ public class LearnerCoursePage extends VBox {
                         quiz.prompt(),
                         LocalDateTime.now(),
                         FoundObject.Status.TO_RECOVER));
+                if (added) {
+                    resultsState.addExerciseSubmission(new ExerciseSubmission(
+                            station.number(), station.name(), course.title(), quiz.title(),
+                            ExerciseSubmission.CorrectionType.AUTOMATIC, ExerciseSubmission.Status.TO_REVIEW,
+                            null, LocalDateTime.now()));
+                }
                 String message = "Ce n'est pas la bonne réponse. Réessaie !"
                         + (added ? " Un objet a été ajouté à tes Objets trouvés." : "");
                 showFeedback(feedback, message, "course-feedback-error");
@@ -548,6 +604,10 @@ public class LearnerCoursePage extends VBox {
             showFeedback(feedback, "En attente de correction.", "course-feedback-waiting");
             next.setVisible(true);
             next.setManaged(true);
+            resultsState.addExerciseSubmission(new ExerciseSubmission(
+                    station.number(), station.name(), course.title(), quiz.title(),
+                    ExerciseSubmission.CorrectionType.TEACHER, ExerciseSubmission.Status.PENDING,
+                    null, LocalDateTime.now()));
             dashboardState.addActivity("Exercice envoyé — " + quiz.title(), ActivityType.EXERCISE);
         });
 

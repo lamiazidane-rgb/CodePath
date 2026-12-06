@@ -3,6 +3,8 @@ package com.pylo.service;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -81,11 +83,13 @@ public final class LearnerAssessmentService {
     private LearnerStation station;
     private int attemptNumber;
     private final Map<Integer, String> answers = new HashMap<>();
+    private final List<AttemptResult> history = new ArrayList<>();
     private Instant startedAt;
     private boolean active;
     private AttemptResult lastResult;
 
     private LearnerAssessmentService() {
+        seedHistory();
     }
 
     public static LearnerAssessmentService getInstance() {
@@ -112,6 +116,16 @@ public final class LearnerAssessmentService {
 
     public AttemptResult getLastResult() {
         return lastResult;
+    }
+
+    public List<AttemptResult> getHistory() {
+        return Collections.unmodifiableList(history);
+    }
+
+    public void showResult(AttemptResult result) {
+        if (result != null) {
+            lastResult = result;
+        }
     }
 
     public int totalQuestions() {
@@ -314,6 +328,7 @@ public final class LearnerAssessmentService {
 
         active = false;
         lastResult = result;
+        history.add(0, result);
 
         switch (status) {
             case VALIDATED -> {
@@ -409,6 +424,18 @@ public final class LearnerAssessmentService {
                 "Après 3 échecs, contacte ton enseignant : une nouvelle évaluation pourra être planifiée avec lui.",
                 questions
         );
+    }
+
+    private void seedHistory() {
+        LocalDateTime now = LocalDateTime.now();
+        history.add(new AttemptResult(ResultStatus.FAILED, "03", "Boucles",
+                "Test de la station 03 - Boucles", 10, 10, 14, 20, 5, 9, 10, 4, 520, 1, 3, 2,
+                now.minusDays(3), null, true,
+                "Après 3 échecs, contacte ton enseignant : une nouvelle évaluation pourra être planifiée avec lui."));
+        history.add(new AttemptResult(ResultStatus.VALIDATED, "02", "Conditions",
+                "Test de la station 02 - Conditions", 16, 16, 14, 20, 8, 10, 10, 2, 430, 1, 3, 2,
+                now.minusDays(9), null, false,
+                "Après 3 échecs, contacte ton enseignant : une nouvelle évaluation pourra être planifiée avec lui."));
     }
 
     private Question qcm(String prompt, String correctLabel, String... labels) {

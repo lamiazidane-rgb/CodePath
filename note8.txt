@@ -1,0 +1,15 @@
+Règle absolue de structure et de design : Garde exactement la même charte graphique, le même header et les mêmes styles de cartes que l'application existante.
+
+Action à effectuer pour la page My Exercises (Mes Exercices) :
+
+Barre de filtres et recherche :
+
+Permets de filtrer par Niveau / Station, par Statut (Tous, À faire, Réussis, Échoués / À récupérer, En attente de correction) et par barre de recherche par mot-clé.
+
+Organisation par niveau ou grille de cartes :
+
+Affiche les exercices accessibles à l'apprenant (les exercices des niveaux verrouillés apparaissent grisés avec un cadenas).
+
+Chaque carte d'exercice présente : le titre de l'exercice, le niveau et le cours rattachés, le type d'exercice (QCM, Code Python, Question ouverte), un badge de statut coloré, et un bouton d'action contextuel (Commencer, Continuer / Réessayer, ou Refaire).
+
+Cliquer sur le bouton ouvre directement le cours à la zone « À toi de jouer » positionnée sur cet exercice précis.
