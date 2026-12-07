@@ -4,6 +4,8 @@ import com.pylo.domain.user.Utilisateur;
 import com.pylo.navigation.NavigationService;
 import com.pylo.navigation.Role;
 import com.pylo.navigation.Route;
+import com.pylo.service.LearnerNotification;
+import com.pylo.service.LearnerSearchService;
 import com.pylo.service.SessionService;
 import com.pylo.view.NavigationMenuModel.NavGroup;
 import com.pylo.view.NavigationMenuModel.SubItem;
@@ -18,6 +20,7 @@ import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.ContextMenu;
+import javafx.scene.control.CustomMenuItem;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.SeparatorMenuItem;
@@ -33,21 +36,25 @@ import javafx.scene.layout.VBox;
 import org.kordamp.ikonli.javafx.FontIcon;
 
 import java.net.URL;
+import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
  * Topbar principale PYLO (#20232C) :
- * Logo agrandi, navigation horizontale avec menus déroulants (Enseignant / Étudiant),
- * recherche, notifications et profil.
+ * Logo, navigation horizontale, recherche, notifications et profil.
  */
 public class Topbar extends HBox {
 
     private static final double COMPACT_USER_WIDTH = 1140;
     private static final double COMPACT_NAV_WIDTH = 950;
+    private static final DateTimeFormatter NOTIF_TIME = DateTimeFormatter.ofPattern("d MMM HH:mm", Locale.FRENCH);
 
     private final NavigationService navigation = NavigationService.getInstance();
     private final SessionService session = SessionService.getInstance();
+    private final LearnerSearchService searchService = new LearnerSearchService();
     private final Map<NavGroup, Button> groupButtons = new LinkedHashMap<>();
     private final Runnable onLogout;
 
@@ -55,7 +62,7 @@ public class Topbar extends HBox {
     private final HBox searchBox = new HBox(8);
     private final TextField searchField = new TextField();
     private final Button clearSearchBtn = new Button();
-    private final Label shortcutBadge = new Label("⌘K");
+    private final Label shortcutBadge = new Label("Ctrl+K");
     private final Button bellButton = new Button();
     private final Label bellBadge = new Label();
     private final HBox userBox = new HBox(10);
@@ -64,6 +71,8 @@ public class Topbar extends HBox {
     private final Label nameLabel = new Label();
     private final Label roleLabel = new Label();
     private final ContextMenu userMenu = new ContextMenu();
+    private final ContextMenu searchMenu = new ContextMenu();
+    private final ContextMenu notifMenu = new ContextMenu();
 
     private ContextMenu openDropdown;
     private Button openDropdownButton;
@@ -73,7 +82,7 @@ public class Topbar extends HBox {
         this(null);
     }
 
-    /** @param onLogout action de déconnexion (facultative) */
+    /** @param onLogout action de deconnexion (facultative) */
     public Topbar(Runnable onLogout) {
         super(14);
         this.onLogout = onLogout;
@@ -102,6 +111,8 @@ public class Topbar extends HBox {
         );
 
         userMenu.getStyleClass().add("pylo-menu");
+        searchMenu.getStyleClass().addAll("pylo-menu", "search-results-menu");
+        notifMenu.getStyleClass().addAll("pylo-menu", "notif-menu");
         userBox.setOnMouseClicked(e -> {
             closeActiveDropdown();
             rebuildUserMenu();
@@ -121,13 +132,13 @@ public class Topbar extends HBox {
         widthProperty().addListener((obs, oldW, newW) -> applyResponsive(newW.doubleValue()));
     }
 
-    /** Donne le focus à la recherche (⌘K / Ctrl+K). */
+    /** Donne le focus a la recherche (Ctrl+K). */
     public void focusSearch() {
         searchField.requestFocus();
         searchField.selectAll();
     }
 
-    /** Permet aux pages d'écouter la recherche globale. */
+    /** Permet aux pages d'ecouter la recherche globale. */
     public StringProperty searchTextProperty() {
         return searchField.textProperty();
     }
@@ -201,15 +212,62 @@ public class Topbar extends HBox {
 
         searchBox.getStyleClass().add("search-box");
         searchBox.setAlignment(Pos.CENTER_LEFT);
-        searchBox.setPrefWidth(225);
-        searchBox.setMinWidth(145);
-        searchBox.setMaxWidth(270);
+        searchBox.setPrefWidth(260);
+        searchBox.setMinWidth(160);
+        searchBox.setMaxWidth(320);
         searchBox.getChildren().addAll(icon, searchField, clearSearchBtn, shortcutBadge);
 
         searchField.focusedProperty().addListener((obs, was, focused) ->
                 toggleClass(searchBox, "focused", focused));
+        searchField.textProperty().addListener((obs, oldV, newV) -> updateSearchResults(newV));
 
         return searchBox;
+    }
+
+    private void updateSearchResults(String query) {
+        List<LearnerSearchService.SearchResult> results = searchService.search(query);
+        searchMenu.getItems().clear();
+        if (results.isEmpty() || query == null || query.isBlank()) {
+            searchMenu.hide();
+            return;
+        }
+
+        String currentCategory = null;
+        for (LearnerSearchService.SearchResult result : results) {
+            if (!result.category().equals(currentCategory)) {
+                currentCategory = result.category();
+                Label cat = new Label(currentCategory);
+                cat.getStyleClass().add("search-cat-label");
+                CustomMenuItem catItem = new CustomMenuItem(cat, false);
+                catItem.setHideOnClick(false);
+                searchMenu.getItems().add(catItem);
+            }
+
+            FontIcon ic = new FontIcon(result.icon());
+            ic.getStyleClass().add("dropdown-item-icon");
+            Label title = new Label(result.title());
+            title.getStyleClass().add("dropdown-item-title");
+            Label detail = new Label(result.detail());
+            detail.getStyleClass().add("dropdown-item-desc");
+            VBox texts = new VBox(1, title, detail);
+            texts.setAlignment(Pos.CENTER_LEFT);
+            HBox row = new HBox(10, ic, texts);
+            row.setAlignment(Pos.CENTER_LEFT);
+
+            MenuItem item = new MenuItem();
+            item.setGraphic(row);
+            item.getStyleClass().add("dropdown-menu-item");
+            item.setOnAction(e -> {
+                searchField.clear();
+                searchMenu.hide();
+                result.action().run();
+            });
+            searchMenu.getItems().add(item);
+        }
+
+        if (!searchMenu.isShowing()) {
+            searchMenu.show(searchField, Side.BOTTOM, 0, 6);
+        }
     }
 
     private StackPane buildBell() {
@@ -221,7 +279,7 @@ public class Topbar extends HBox {
         bellButton.setTooltip(new Tooltip("Notifications"));
         bellButton.setOnAction(e -> {
             closeActiveDropdown();
-            navigation.navigateTo(Route.NOTIFICATIONS);
+            toggleNotifications();
         });
 
         bellBadge.getStyleClass().add("bell-badge");
@@ -239,6 +297,68 @@ public class Topbar extends HBox {
         StackPane wrapper = new StackPane(bellButton, bellBadge);
         wrapper.setPickOnBounds(false);
         return wrapper;
+    }
+
+    private void toggleNotifications() {
+        if (notifMenu.isShowing()) {
+            notifMenu.hide();
+            return;
+        }
+        rebuildNotifications();
+        notifMenu.show(bellButton, Side.BOTTOM, -260, 8);
+        session.markNotificationsRead();
+    }
+
+    private void rebuildNotifications() {
+        notifMenu.getItems().clear();
+
+        Label title = new Label("Notifications");
+        title.getStyleClass().add("notif-title");
+        Button markRead = new Button("Tout marquer comme lu");
+        markRead.getStyleClass().add("notif-mark-read");
+        markRead.setOnAction(e -> { session.markNotificationsRead(); rebuildNotifications(); });
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        HBox header = new HBox(10, title, spacer, markRead);
+        header.setAlignment(Pos.CENTER_LEFT);
+        header.getStyleClass().add("notif-header");
+        CustomMenuItem headerItem = new CustomMenuItem(header, false);
+        headerItem.setHideOnClick(false);
+        notifMenu.getItems().add(headerItem);
+        notifMenu.getItems().add(new SeparatorMenuItem());
+
+        List<LearnerNotification> items = session.getNotifications();
+        if (items.isEmpty()) {
+            Label empty = new Label("Aucune notification.");
+            empty.getStyleClass().add("notif-empty");
+            CustomMenuItem emptyItem = new CustomMenuItem(empty, false);
+            emptyItem.setHideOnClick(false);
+            notifMenu.getItems().add(emptyItem);
+            return;
+        }
+
+        for (LearnerNotification n : items) {
+            FontIcon ic = new FontIcon(n.icon());
+            ic.getStyleClass().add("notif-item-icon");
+            Label t = new Label(n.title());
+            t.getStyleClass().add("notif-item-title");
+            Label d = new Label(n.detail());
+            d.getStyleClass().add("notif-item-detail");
+            d.setWrapText(true);
+            Label time = new Label(n.time() == null ? "" : n.time().format(NOTIF_TIME));
+            time.getStyleClass().add("notif-item-time");
+            VBox texts = new VBox(2, t, d, time);
+            texts.setAlignment(Pos.CENTER_LEFT);
+            HBox row = new HBox(10, ic, texts);
+            row.setAlignment(Pos.TOP_LEFT);
+            row.getStyleClass().add("notif-item");
+            if (!n.read()) {
+                row.getStyleClass().add("notif-item-unread");
+            }
+            CustomMenuItem item = new CustomMenuItem(row, false);
+            item.setHideOnClick(false);
+            notifMenu.getItems().add(item);
+        }
     }
 
     private HBox buildUserBox() {
@@ -260,7 +380,7 @@ public class Topbar extends HBox {
         return userBox;
     }
 
-    /* ---------- Navigation horizontale + menus déroulants ---------- */
+    /* ---------- Navigation horizontale + menus deroulants ---------- */
 
     private void refreshNavigation(Utilisateur user) {
         navBox.getChildren().clear();
@@ -432,7 +552,7 @@ public class Topbar extends HBox {
 
         FontIcon logoutIcon = new FontIcon("fth-log-out");
         logoutIcon.getStyleClass().add("menu-logout-icon");
-        MenuItem logout = new MenuItem("Se déconnecter", logoutIcon);
+        MenuItem logout = new MenuItem("Se deconnecter", logoutIcon);
         logout.getStyleClass().add("menu-item-danger");
         logout.setOnAction(e -> {
             if (onLogout != null) {
@@ -478,7 +598,7 @@ public class Topbar extends HBox {
     private void showUser(Utilisateur user) {
         if (user == null) {
             avatarLabel.setText("?");
-            nameLabel.setText("Non connecté");
+            nameLabel.setText("Non connecte");
             roleLabel.setText("");
             return;
         }
@@ -499,14 +619,14 @@ public class Topbar extends HBox {
                 return role;
             }
         }
-        throw new IllegalStateException("Utilisateur sans rôle reconnu.");
+        throw new IllegalStateException("Utilisateur sans role reconnu.");
     }
 
     private void applyResponsive(double width) {
         boolean showUserTexts = width >= COMPACT_USER_WIDTH;
         userTextBox.setVisible(showUserTexts);
         userTextBox.setManaged(showUserTexts);
-        searchBox.setPrefWidth(showUserTexts ? 225 : 155);
+        searchBox.setPrefWidth(showUserTexts ? 260 : 165);
 
         boolean shouldCompactNav = width < COMPACT_NAV_WIDTH;
         if (shouldCompactNav != compactNav) {

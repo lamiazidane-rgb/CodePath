@@ -32,6 +32,10 @@ public class LearnerStationPage extends VBox {
     private final NavigationService navigation = NavigationService.getInstance();
     private final LearnerStation station;
 
+    private VBox coursesCard;
+    private VBox exercisesCard;
+    private VBox gateCard;
+
     public LearnerStationPage() {
         super(16);
         getStyleClass().add("page");
@@ -43,32 +47,16 @@ public class LearnerStationPage extends VBox {
 
         station = stationService.getSelectedStation();
 
-        getChildren().addAll(buildBreadcrumb(), buildHeader(), buildProgressCard(), buildCoursesSection());
-        if (!station.exercises().isEmpty()) {
-            getChildren().add(buildExercisesSection());
+        coursesCard = buildCoursesSection();
+        exercisesCard = station.exercises().isEmpty() ? null : buildExercisesSection();
+        gateCard = buildGate();
+
+        getChildren().addAll(LearnerPageChrome.backRow(), buildHeader());
+        getChildren().add(coursesCard);
+        if (exercisesCard != null) {
+            getChildren().add(exercisesCard);
         }
-        getChildren().add(buildGate());
-    }
-
-    private HBox buildBreadcrumb() {
-        FontIcon backIcon = new FontIcon("fth-arrow-left");
-        backIcon.getStyleClass().add("station-back-icon");
-        Label back = new Label("Mes niveaux");
-        back.getStyleClass().add("station-back-text");
-        HBox backBox = new HBox(6, backIcon, back);
-        backBox.getStyleClass().add("station-back-link");
-        backBox.setAlignment(Pos.CENTER_LEFT);
-        backBox.setCursor(Cursor.HAND);
-        backBox.setOnMouseClicked(e -> navigation.navigateTo(Route.MY_LEVELS));
-
-        Label sep = new Label("›");
-        sep.getStyleClass().add("station-breadcrumb-sep");
-        Label current = new Label(station.label());
-        current.getStyleClass().add("station-breadcrumb-current");
-
-        HBox row = new HBox(8, backBox, sep, current);
-        row.setAlignment(Pos.CENTER_LEFT);
-        return row;
+        getChildren().add(gateCard);
     }
 
     private HBox buildHeader() {
@@ -78,7 +66,7 @@ public class LearnerStationPage extends VBox {
         Label title = new Label(station.name());
         title.getStyleClass().add("station-title");
 
-        Label difficulty = new Label("Difficulté · " + station.difficulty());
+        Label difficulty = new Label("Difficulte : " + station.difficulty());
         difficulty.getStyleClass().add("station-meta-pill");
         Label status = new Label(statusLabel());
         status.getStyleClass().addAll("station-status", statusTone());
@@ -87,9 +75,9 @@ public class LearnerStationPage extends VBox {
 
         Text description = new Text(station.description());
         description.getStyleClass().add("station-description");
-        description.setWrappingWidth(380);
+        description.setWrappingWidth(320);
 
-        Label skillsLabel = new Label("Compétences à acquérir");
+        Label skillsLabel = new Label("Competences a acquerir");
         skillsLabel.getStyleClass().add("station-field-label");
         FlowPane skills = new FlowPane(8, 8);
         for (String skill : station.skills()) {
@@ -99,27 +87,32 @@ public class LearnerStationPage extends VBox {
         }
         VBox skillsBlock = new VBox(6, skillsLabel, skills);
 
-        VBox copy = new VBox(8, kicker, title, meta, description, skillsBlock);
-        copy.setMinWidth(0);
-        copy.setMaxWidth(560);
-        HBox.setHgrow(copy, Priority.ALWAYS);
+        VBox info = new VBox(8, kicker, title, meta, description, skillsBlock);
+        info.setMinWidth(260);
+        info.setPrefWidth(360);
+        info.setMaxWidth(420);
 
-        HBox card = new HBox(20, copy, buildPeriodCard());
-        card.setAlignment(Pos.CENTER_LEFT);
-        card.getStyleClass().addAll("card", "station-header");
-        return card;
+        VBox miniProgress = buildMiniProgressCard();
+        VBox period = buildPeriodCard();
+
+        HBox row = new HBox(16, info, miniProgress, period);
+        row.setAlignment(Pos.TOP_LEFT);
+        row.getStyleClass().addAll("card", "station-header", "station-header-row");
+        HBox.setHgrow(info, Priority.ALWAYS);
+        HBox.setHgrow(miniProgress, Priority.SOMETIMES);
+        return row;
     }
 
     private VBox buildPeriodCard() {
         FontIcon calendar = new FontIcon("fth-calendar");
         calendar.getStyleClass().add("station-period-icon");
-        Label kicker = new Label("PÉRIODE DE FORMATION");
+        Label kicker = new Label("PERIODE DE FORMATION");
         kicker.getStyleClass().add("station-period-kicker");
         HBox head = new HBox(8, calendar, kicker);
         head.setAlignment(Pos.CENTER_LEFT);
 
         VBox rows = new VBox(7,
-                periodRow("Début", station.startDate().format(DATE_FORMAT)),
+                periodRow("Debut", station.startDate().format(DATE_FORMAT)),
                 periodRow("Fin", station.endDate().format(DATE_FORMAT)));
 
         Label remaining = new Label(remainingText());
@@ -127,15 +120,15 @@ public class LearnerStationPage extends VBox {
 
         VBox card = new VBox(10, head, rows, remaining);
         if (station.periodEnded()) {
-            Text note = new Text("La période est terminée. Tous les cours de cette station restent consultables.");
+            Text note = new Text("La periode est terminee. Tous les cours de cette station restent consultables.");
             note.getStyleClass().add("station-period-note");
             note.setWrappingWidth(200);
             card.getChildren().add(note);
         }
         card.getStyleClass().add("station-period-card");
-        card.setMinWidth(220);
-        card.setPrefWidth(250);
-        card.setMaxWidth(280);
+        card.setMinWidth(210);
+        card.setPrefWidth(240);
+        card.setMaxWidth(260);
         return card;
     }
 
@@ -149,69 +142,143 @@ public class LearnerStationPage extends VBox {
         return row;
     }
 
-    private VBox buildProgressCard() {
+    private VBox buildMiniProgressCard() {
         Label title = new Label("Progression du niveau");
-        title.getStyleClass().add("section-title");
-        Label subtitle = new Label("Un mini parcours pour voir exactement ce qu'il reste à faire.");
-        subtitle.getStyleClass().add("station-section-subtitle");
-        VBox copy = new VBox(2, title, subtitle);
+        title.getStyleClass().add("station-mini-title");
+        Label subtitle = new Label("Clique sur une etape pour y aller.");
+        subtitle.getStyleClass().add("station-mini-subtitle");
+        VBox heading = new VBox(2, title, subtitle);
 
-        HBox track = new HBox(8);
-        track.setAlignment(Pos.CENTER_LEFT);
-        track.getChildren().add(progressStep("fth-book-open", "Cours", station.coursesDone() + " / " + station.coursesTotal() + " lus", station.coursesDone() >= station.coursesTotal()));
-        track.getChildren().add(progressConnector());
-        track.getChildren().add(progressStep("fth-code", "Exercices", station.exercisesDoneCount() + " / " + station.exercisesTotalCount() + " validés", station.exercisesDoneCount() >= station.exercisesTotalCount()));
-        track.getChildren().add(progressConnector());
-        track.getChildren().add(progressStep("fth-unlock", "Test (Portillon)", stationService.testStatusLabel(station), station.gate() == LearnerStation.GateStatus.PASSED || station.status() == LearnerStation.Status.VALIDATED));
+        boolean coursesDone = station.coursesDone() >= station.coursesTotal();
+        boolean exercisesDone = station.exercisesDoneCount() >= station.exercisesTotalCount();
+        boolean testDone = station.gate() == LearnerStation.GateStatus.PASSED || station.status() == LearnerStation.Status.VALIDATED;
+        boolean testWaiting = station.gate() == LearnerStation.GateStatus.WAITING;
+        boolean testLocked = station.gate() == LearnerStation.GateStatus.CLOSED;
+
+        String coursesState = coursesDone ? "Termine" : (station.coursesDone() > 0 ? "En cours" : "A faire");
+        String exercisesState = exercisesDone ? "Termine" : (station.exercisesDoneCount() > 0 ? "En cours" : "A faire");
+        String testState = testDone ? "Valide" : (testWaiting ? "En attente" : (testLocked ? "Verrouille" : "A passer"));
+
+        VBox coursesNode = miniNode("fth-book-open", "Cours",
+                station.coursesDone() + "/" + station.coursesTotal() + " cours",
+                coursesState, coursesDone, !coursesDone && station.coursesDone() > 0,
+                () -> scrollTo(coursesCard));
+
+        VBox exercisesNode = miniNode("fth-code", "Exercices",
+                station.exercisesDoneCount() + "/" + station.exercisesTotalCount() + " exercices",
+                exercisesState, exercisesDone, !exercisesDone && station.exercisesDoneCount() > 0,
+                () -> {
+                    if (exercisesCard != null) {
+                        scrollTo(exercisesCard);
+                    } else {
+                        scrollTo(coursesCard);
+                    }
+                });
+
+        VBox testNode = miniNode(testLocked ? "fth-lock" : "fth-flag", "Test / Portillon",
+                "Seuil " + stationService.validationThreshold(station) + "/" + stationService.validationMaxScore(station),
+                testState, testDone, !testDone && !testLocked,
+                () -> {
+                    if (station.gate() == LearnerStation.GateStatus.OPEN && !station.periodEnded()) {
+                        Route target = switch (assessmentService.openFor(station)) {
+                            case TEST -> Route.ASSESSMENT_TEST;
+                            case RESULT -> Route.ASSESSMENT_RESULT;
+                            case UNAVAILABLE -> Route.MY_PROGRESSION;
+                        };
+                        navigation.navigateTo(target);
+                    } else {
+                        scrollTo(gateCard);
+                    }
+                });
+
+        Region c1 = miniConnector(coursesDone);
+        Region c2 = miniConnector(exercisesDone);
+
+        HBox track = new HBox(6, coursesNode, c1, exercisesNode, c2, testNode);
+        track.setAlignment(Pos.TOP_CENTER);
+        track.getStyleClass().add("station-mini-track");
+        HBox.setHgrow(c1, Priority.ALWAYS);
+        HBox.setHgrow(c2, Priority.ALWAYS);
 
         Label remaining = new Label(stationService.remainingSummary(station));
-        remaining.getStyleClass().add("station-remaining-summary");
+        remaining.getStyleClass().add("station-mini-remaining");
         remaining.setWrapText(true);
+        remaining.setMaxWidth(Double.MAX_VALUE);
 
-        VBox card = new VBox(12, copy, track, remaining);
-        card.getStyleClass().addAll("card", "station-section", "station-progress-card");
+        VBox card = new VBox(10, heading, track, remaining);
+        card.getStyleClass().add("station-progress-mini");
+        HBox.setHgrow(card, Priority.ALWAYS);
+        card.setMaxWidth(Double.MAX_VALUE);
         return card;
     }
 
-    private VBox progressStep(String iconLiteral, String label, String value, boolean done) {
+    private VBox miniNode(String iconLiteral, String label, String count, String state,
+                          boolean done, boolean current, Runnable action) {
         FontIcon icon = new FontIcon(iconLiteral);
-        icon.getStyleClass().add("station-progress-icon");
         StackPane iconBox = new StackPane(icon);
-        iconBox.getStyleClass().addAll("station-progress-icon-box", done ? "progress-step-done" : "progress-step-todo");
-        iconBox.setMinSize(34, 34);
-        iconBox.setPrefSize(34, 34);
-        iconBox.setMaxSize(34, 34);
+        iconBox.getStyleClass().add("station-mini-node-icon");
+        iconBox.getStyleClass().add(done ? "mini-node-done" : (current ? "mini-node-current" : "mini-node-locked"));
 
         Label name = new Label(label);
-        name.getStyleClass().add("station-progress-label");
-        Label val = new Label(value);
-        val.getStyleClass().add("station-progress-value");
-        val.setWrapText(true);
+        name.getStyleClass().add("station-mini-node-label");
+        Label counter = new Label(count);
+        counter.getStyleClass().add("station-mini-node-count");
+        Label badge = new Label(state);
+        badge.getStyleClass().addAll("station-mini-node-state",
+                done ? "mini-state-done" : (current ? "mini-state-current" : "mini-state-locked"));
 
-        VBox box = new VBox(4, iconBox, name, val);
-        box.setAlignment(Pos.TOP_LEFT);
-        box.getStyleClass().add("station-progress-step");
+        VBox box = new VBox(4, iconBox, name, counter, badge);
+        box.setAlignment(Pos.TOP_CENTER);
+        box.getStyleClass().add("station-mini-node");
+        box.setMinWidth(88);
+        box.setPrefWidth(110);
+        box.setMaxWidth(140);
         HBox.setHgrow(box, Priority.ALWAYS);
+        box.setOnMouseClicked(e -> action.run());
         return box;
     }
 
-    private Region progressConnector() {
+    private Region miniConnector(boolean done) {
         Region line = new Region();
-        line.getStyleClass().add("station-progress-connector");
-        line.setMinHeight(4);
-        line.setPrefHeight(4);
-        line.setMaxHeight(4);
-        line.setMinWidth(24);
+        line.getStyleClass().addAll("station-mini-connector", done ? "mini-connector-done" : "mini-connector-todo");
+        line.setMinWidth(16);
         line.setMaxWidth(80);
-        HBox.setHgrow(line, Priority.SOMETIMES);
+        line.setTranslateY(20);
         return line;
+    }
+
+    private void scrollTo(VBox target) {
+        if (target == null || getParent() == null) {
+            return;
+        }
+        // ensure visible in scrollpane by requesting focus/layout scroll
+        target.requestFocus();
+        javafx.application.Platform.runLater(() -> {
+            javafx.scene.Node node = target;
+            javafx.scene.Parent parent = node.getParent();
+            while (parent != null && !(parent instanceof javafx.scene.control.ScrollPane)) {
+                node = parent;
+                parent = parent.getParent();
+            }
+            if (parent instanceof javafx.scene.control.ScrollPane sp && sp.getContent() instanceof javafx.scene.layout.Region content) {
+                double contentH = content.getBoundsInLocal().getHeight();
+                double viewportH = sp.getViewportBounds().getHeight();
+                if (contentH <= viewportH) return;
+                double y = target.getBoundsInParent().getMinY();
+                // approximate: find bounds in content
+                javafx.geometry.Bounds b = content.sceneToLocal(target.localToScene(target.getBoundsInLocal()));
+                double targetY = b.getMinY();
+                double v = Math.max(0, Math.min(1, targetY / (contentH - viewportH)));
+                sp.setVvalue(v);
+            }
+        });
     }
 
     private VBox buildCoursesSection() {
         Label title = new Label("Cours de la station");
         title.getStyleClass().add("section-title");
         Label subtitle = new Label(station.coursesDone() + " cours sur " + station.coursesTotal()
-                + " terminés · " + station.courses().size() + " cours au total");
+                + " termines - " + station.courses().size() + " cours au total");
         subtitle.getStyleClass().add("station-section-subtitle");
         VBox copy = new VBox(2, title, subtitle);
 
@@ -232,7 +299,7 @@ public class LearnerStationPage extends VBox {
 
         Label title = new Label(course.title());
         title.getStyleClass().add("station-course-title");
-        Label meta = new Label(course.exercisesDone() + "/" + course.exercisesTotal() + " exercices réussis");
+        Label meta = new Label(course.exercisesDone() + "/" + course.exercisesTotal() + " exercices reussis");
         meta.getStyleClass().add("station-course-meta");
         VBox copy = new VBox(2, title, meta);
         copy.setMinWidth(0);
@@ -264,7 +331,7 @@ public class LearnerStationPage extends VBox {
     private VBox buildExercisesSection() {
         Label title = new Label("Exercices transversaux");
         title.getStyleClass().add("section-title");
-        Label subtitle = new Label("Des défis qui mobilisent toute la station.");
+        Label subtitle = new Label("Des defis qui mobilisent toute la station.");
         subtitle.getStyleClass().add("station-section-subtitle");
         VBox copy = new VBox(2, title, subtitle);
 
@@ -288,7 +355,7 @@ public class LearnerStationPage extends VBox {
 
         Label title = new Label(exercise.title());
         title.getStyleClass().add("station-exercise-title");
-        Label meta = new Label(exercise.difficulty() + " · " + exercise.points() + " points");
+        Label meta = new Label(exercise.difficulty() + " - " + exercise.points() + " points");
         meta.getStyleClass().add("station-exercise-meta");
         VBox copy = new VBox(2, title, meta);
         copy.setMinWidth(0);
@@ -318,10 +385,10 @@ public class LearnerStationPage extends VBox {
 
         Label kicker = new Label("LE PORTILLON");
         kicker.getStyleClass().add("station-gate-kicker");
-        Label title = new Label(finalFailure ? "Test épuisé" : gateTitle(gate));
+        Label title = new Label(finalFailure ? "Test epuise" : gateTitle(gate));
         title.getStyleClass().add("station-gate-title");
         Text description = new Text(finalFailure
-                ? "Tes tentatives sont utilisées. La station suivante reste verrouillée : ouvre ton résultat pour consulter la règle de ton enseignant."
+                ? "Tes tentatives sont utilisees. La station suivante reste verrouillee : ouvre ton resultat pour consulter la regle de ton enseignant."
                 : gateDescription(gate));
         description.getStyleClass().add("station-gate-text");
         description.setWrappingWidth(420);
@@ -329,13 +396,13 @@ public class LearnerStationPage extends VBox {
         copy.setMinWidth(0);
         HBox.setHgrow(copy, Priority.ALWAYS);
 
-        Button action = new Button(finalFailure ? "Voir mon résultat" : gateActionLabel(gate));
+        Button action = new Button(finalFailure ? "Voir mon resultat" : gateActionLabel(gate));
         action.getStyleClass().add("station-primary-button");
         action.setOnAction(e -> {
             Route target = switch (assessmentService.openFor(station)) {
                 case TEST -> Route.ASSESSMENT_TEST;
                 case RESULT -> Route.ASSESSMENT_RESULT;
-                case UNAVAILABLE -> Route.MY_EVALUATIONS;
+                case UNAVAILABLE -> Route.MY_PROGRESSION;
             };
             navigation.navigateTo(target);
         });
@@ -350,7 +417,7 @@ public class LearnerStationPage extends VBox {
                 finalFailure ? "station-gate-failed" : "station-gate-" + gate.name().toLowerCase());
 
         if (station.periodEnded() && gate != LearnerStation.GateStatus.PASSED) {
-            Label note = new Label("La période est terminée : le test de cette station n'est plus accessible.");
+            Label note = new Label("La periode est terminee : le test de cette station n'est plus accessible.");
             note.getStyleClass().add("station-gate-note");
             note.setWrapText(true);
             card.getChildren().add(note);
@@ -360,9 +427,9 @@ public class LearnerStationPage extends VBox {
 
     private String statusLabel() {
         return switch (station.status()) {
-            case VALIDATED -> "Station validée";
+            case VALIDATED -> "Station validee";
             case CURRENT -> "Station en cours";
-            case LOCKED -> "Station verrouillée";
+            case LOCKED -> "Station verrouillee";
         };
     }
 
@@ -379,7 +446,7 @@ public class LearnerStationPage extends VBox {
             return "Commence dans " + station.daysUntilStart() + " jours";
         }
         if (station.periodEnded()) {
-            return "Période terminée";
+            return "Periode terminee";
         }
         return station.daysRemaining() + " jours restants";
     }
@@ -413,7 +480,7 @@ public class LearnerStationPage extends VBox {
 
     private String gateTitle(LearnerStation.GateStatus gate) {
         return switch (gate) {
-            case CLOSED -> "Portillon fermé";
+            case CLOSED -> "Portillon ferme";
             case OPEN -> "Portillon ouvert";
             case WAITING -> "En attente de correction";
             case PASSED -> "Portillon franchi";
@@ -422,18 +489,18 @@ public class LearnerStationPage extends VBox {
 
     private String gateDescription(LearnerStation.GateStatus gate) {
         return switch (gate) {
-            case CLOSED -> "Termine les cours de la station pour déverrouiller le passage du test.";
+            case CLOSED -> "Termine les cours de la station pour deverrouiller le passage du test.";
             case OPEN -> "Tous les feux sont verts : tu peux passer le test de la station.";
-            case WAITING -> "Ton test a été envoyé. Le portillon s'ouvrira dès que la correction sera terminée.";
-            case PASSED -> "Station validée. Le portillon est franchi, tu peux revoir le test si tu le souhaites.";
+            case WAITING -> "Ton test a ete envoye. Le portillon s'ouvrira des que la correction sera terminee.";
+            case PASSED -> "Station validee. Le portillon est franchi, tu peux revoir le test si tu le souhaites.";
         };
     }
 
     private String gateActionLabel(LearnerStation.GateStatus gate) {
         return switch (gate) {
-            case CLOSED -> "Test verrouillé";
+            case CLOSED -> "Test verrouille";
             case OPEN -> "Passer le test";
-            case WAITING -> "Voir mes évaluations";
+            case WAITING -> "Voir mes resultats";
             case PASSED -> "Revoir le test";
         };
     }
@@ -450,4 +517,3 @@ public class LearnerStationPage extends VBox {
         region.setMaxSize(size, size);
     }
 }
-

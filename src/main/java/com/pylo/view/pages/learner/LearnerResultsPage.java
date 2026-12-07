@@ -52,6 +52,7 @@ public class LearnerResultsPage extends VBox {
         loadStylesheet("/css/pages/learner-found-objects.css");
         loadStylesheet("/css/pages/learner-results.css");
 
+        getChildren().add(LearnerPageChrome.backRow());
         getChildren().addAll(buildHeader(), buildSummaryRow(), buildTabs(), contentHost);
         refresh();
     }
@@ -337,3 +338,4 @@ public class LearnerResultsPage extends VBox {
         return region;
     }
 }
+
