@@ -61,6 +61,7 @@ public class LearnerExercisesPage extends VBox {
             refresh();
         });
 
+        getChildren().add(LearnerPageChrome.backRow());
         getChildren().addAll(buildHeader(), buildFiltersCard(), buildListHeader(), listHost);
         refresh();
     }
@@ -267,7 +268,8 @@ public class LearnerExercisesPage extends VBox {
             lockLabel.getStyleClass().add("exercises-lock-text");
             HBox lock = new HBox(6, lockIcon, lockLabel);
             lock.setAlignment(Pos.CENTER_LEFT);
-            header.getChildren().addAll(spacer, lock);
+            header.getChildren().add(LearnerPageChrome.backRow());
+        getChildren().addAll(spacer, lock);
         }
 
         FlowPane grid = new FlowPane(14, 14);
@@ -300,7 +302,8 @@ public class LearnerExercisesPage extends VBox {
             HBox.setHgrow(spacer, Priority.ALWAYS);
             FontIcon lockIcon = new FontIcon("fth-lock");
             lockIcon.getStyleClass().add("exercises-lock-icon");
-            top.getChildren().addAll(spacer, lockIcon);
+            top.getChildren().add(LearnerPageChrome.backRow());
+        getChildren().addAll(spacer, lockIcon);
         }
 
         Label title = new Label(exercise.title());
@@ -465,3 +468,4 @@ public class LearnerExercisesPage extends VBox {
         }
     }
 }
+

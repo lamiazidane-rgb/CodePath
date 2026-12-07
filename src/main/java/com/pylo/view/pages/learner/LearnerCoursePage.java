@@ -89,6 +89,7 @@ public class LearnerCoursePage extends VBox {
             getChildren().add(empty);
             return;
         }
+        getChildren().add(LearnerPageChrome.backRow());
         getChildren().addAll(
                 buildHeader(),
                 buildObjectiveCard(),
@@ -766,3 +767,4 @@ public class LearnerCoursePage extends VBox {
         region.setMaxSize(size, size);
     }
 }
+

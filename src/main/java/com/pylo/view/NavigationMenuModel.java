@@ -11,12 +11,12 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Modèle de navigation à 2 niveaux (menus directs + menus déroulants)
- * pour les espaces Enseignant et Étudiant.
+ * Modele de navigation a 2 niveaux (menus directs + menus deroulants)
+ * pour les espaces Enseignant et Etudiant.
  */
 public final class NavigationMenuModel {
 
-    /** Sous-élément d'un menu déroulant (ou lien cible). */
+    /** Sous-element d'un menu deroulant (ou lien cible). */
     public record SubItem(
             String id,
             String label,
@@ -26,14 +26,14 @@ public final class NavigationMenuModel {
             Object badge
     ) {}
 
-    /** Entrée de premier niveau dans la Topbar (accès direct ou menu déroulant). */
+    /** Entree de premier niveau dans la Topbar (acces direct ou menu deroulant). */
     public record NavGroup(
             String id,
             String label,
             String icon,
-            Route directRoute,      // non null si accès direct (ex: Dashboard, Learners)
+            Route directRoute,      // non null si acces direct (ex: Dashboard, Learners)
             Object badge,
-            List<SubItem> children  // non vide si menu déroulant (ex: Teaching, My Learning...)
+            List<SubItem> children  // non vide si menu deroulant (ex: Teaching, My Learning...)
     ) {
         public boolean isDropdown() {
             return children != null && !children.isEmpty();
@@ -52,7 +52,7 @@ public final class NavigationMenuModel {
 
     private NavigationMenuModel() {}
 
-    /** Construit la structure de navigation adaptée au rôle courant. */
+    /** Construit la structure de navigation adaptee au role courant. */
     public static List<NavGroup> groupsFor(Role role) {
         List<MenuEntry> providerEntries = MenuProvider.getMenu(role);
 
@@ -63,7 +63,7 @@ public final class NavigationMenuModel {
             return buildStudentMenu(providerEntries);
         }
 
-        // Autres rôles (ex: Admin) : reprend directement les entrées de MenuProvider
+        // Autres roles (ex: Admin) : reprend directement les entrees de MenuProvider
         List<NavGroup> fallback = new ArrayList<>();
         for (MenuEntry e : providerEntries) {
             fallback.add(new NavGroup(
@@ -96,34 +96,34 @@ public final class NavigationMenuModel {
 
         List<NavGroup> groups = new ArrayList<>();
 
-        // 1. Dashboard — accès direct
+        // 1. Dashboard - acces direct
         groups.add(new NavGroup(
                 "dashboard", "Dashboard", "fth-grid",
                 routeOf(dashboard, Route.DASHBOARD), badgeOf(dashboard), List.of()
         ));
 
-        // 2. Teaching — Courses, Levels, Exercises
+        // 2. Teaching - Courses, Levels, Exercises
         groups.add(new NavGroup(
                 "teaching", "Teaching", "fth-book-open",
                 null, null,
                 List.of(
-                        sub("courses", "Courses", "Gérer vos cours et contenus", "fth-book", courses, "course", "cours"),
-                        sub("levels", "Levels", "Organiser les niveaux pédagogiques", "fth-layers", levels, "level", "niveau"),
-                        sub("exercises", "Exercises", "Créer et suivre les exercices", "fth-code", exercises, "exerc", "tp")
+                        sub("courses", "Courses", "Gerer vos cours et contenus", "fth-book", courses, "course", "cours"),
+                        sub("levels", "Levels", "Organiser les niveaux pedagogiques", "fth-layers", levels, "level", "niveau"),
+                        sub("exercises", "Exercises", "Creer et suivre les exercices", "fth-code", exercises, "exerc", "tp")
                 )
         ));
 
-        // 3. Assessment — Tests, Results
+        // 3. Assessment - Tests, Results
         groups.add(new NavGroup(
                 "assessment", "Assessment", "fth-check-square",
                 null, null,
                 List.of(
-                        sub("tests", "Tests", "Concevoir et planifier les évaluations", "fth-file-text", tests, "test", "quiz", "exam", "eval"),
-                        sub("results", "Results", "Consulter les notes et résultats", "fth-bar-chart-2", results, "result", "note", "grade", "score")
+                        sub("tests", "Tests", "Concevoir et planifier les evaluations", "fth-file-text", tests, "test", "quiz", "exam", "eval"),
+                        sub("results", "Results", "Consulter les notes et resultats", "fth-bar-chart-2", results, "result", "note", "grade", "score")
                 )
         ));
 
-        // 4. Learners — accès direct
+        // 4. Learners - acces direct
         Route learnersRoute = resolveRoute(learners, "learner", "student", "etudiant", "eleve", "apprenant", "classe");
         groups.add(new NavGroup(
                 "learners", "Learners", "fth-users",
@@ -133,59 +133,49 @@ public final class NavigationMenuModel {
         return groups;
     }
 
-    /* ==================== MENU ÉTUDIANT ==================== */
+    /* ==================== MENU ETUDIANT ==================== */
 
     private static List<NavGroup> buildStudentMenu(List<MenuEntry> entries) {
         MenuEntry dashboard   = findEntry(entries, Route.DASHBOARD, "dashboard", "tableau", "accueil");
-        MenuEntry courses     = findEntry(entries, null, "course", "cours");
+        MenuEntry courses     = findEntry(entries, Route.MY_COURSES, "course", "cours", "formation");
         MenuEntry myLevels    = findEntry(entries, Route.MY_LEVELS, "level", "niveau", "parcours");
-        MenuEntry exercises   = findEntry(entries, null, "exerc", "tp", "pratiq");
-        MenuEntry submissions = findEntry(entries, null, "submis", "soumis", "rendu", "travau");
-        MenuEntry tests       = findEntry(entries, null, "test", "quiz", "exam", "eval");
-        MenuEntry myResults   = findEntry(entries, null, "result", "note", "grade", "score", "progres");
+        MenuEntry exercises   = findEntry(entries, Route.MY_EXERCISES, "exerc", "tp", "pratiq");
+        MenuEntry myResults   = findEntry(entries, Route.MY_PROGRESSION, "result", "note", "grade", "score", "progres");
 
         List<NavGroup> groups = new ArrayList<>();
 
-        // 1. Dashboard — Vue générale de son apprentissage
+        // 1. Dashboard
         groups.add(new NavGroup(
                 "dashboard", "Dashboard", "fth-grid",
                 routeOf(dashboard, Route.DASHBOARD), badgeOf(dashboard), List.of()
         ));
 
-        // 2. My Learning — Courses, My Levels
+        // 2. My Learning - Formations, My Levels
         groups.add(new NavGroup(
                 "my-learning", "My Learning", "fth-book-open",
                 null, null,
                 List.of(
-                        sub("formations", "Formations", "Découvrir les parcours des enseignants", "fth-book", courses, "course", "cours", "formation"),
+                        sub("formations", "Formations", "Decouvrir les parcours des enseignants", "fth-book", courses, "course", "cours", "formation"),
                         sub("my-levels", "My Levels", "Suivre vos niveaux et progression", "fth-map", myLevels, "level", "niveau", "parcours")
                 )
         ));
 
-        // 3. Practice — Exercises, My Submissions
+        // 3. Practice - My Exercises (acces direct)
         groups.add(new NavGroup(
                 "practice", "Practice", "fth-terminal",
-                null, null,
-                List.of(
-                        sub("exercises", "Exercises", "Résoudre les exercices pratiques", "fth-code", exercises, "exerc", "tp"),
-                        sub("my-submissions", "My Submissions", "Consulter vos soumissions et retours", "fth-upload", submissions, "submis", "soumis", "rendu")
-                )
+                routeOf(exercises, Route.MY_EXERCISES), badgeOf(exercises), List.of()
         ));
 
-        // 4. Assessments — Tests, My Results
+        // 4. My Results - acces direct
         groups.add(new NavGroup(
-                "assessments", "Assessments", "fth-award",
-                null, null,
-                List.of(
-                        sub("tests", "Tests", "Passer les tests et évaluations", "fth-file-text", tests, "test", "quiz", "exam", "eval"),
-                        sub("my-results", "My Results", "Consulter vos notes et résultats", "fth-bar-chart-2", myResults, "result", "note", "grade", "score")
-                )
+                "my-results", "My Results", "fth-award",
+                routeOf(myResults, Route.MY_PROGRESSION), badgeOf(myResults), List.of()
         ));
 
         return groups;
     }
 
-    /* ==================== RÉSOLUTION DES RÔLES & ROUTES ==================== */
+    /* ==================== RESOLUTION DES ROLES & ROUTES ==================== */
 
     private static SubItem sub(String id, String label, String desc, String icon,
                                MenuEntry entry, String... fallbackRouteKeywords) {

@@ -53,6 +53,7 @@ public class LearnerAssessmentResultPage extends VBox {
 
         VBox body = buildBody();
         VBox.setVgrow(body, Priority.ALWAYS);
+        getChildren().add(LearnerPageChrome.backRow());
         getChildren().addAll(buildBanner(), body);
     }
 
@@ -60,19 +61,23 @@ public class LearnerAssessmentResultPage extends VBox {
         VBox content = new VBox(16);
         content.getStyleClass().add("assessment-result-body");
         content.setMaxWidth(1000);
-        content.getChildren().addAll(buildHero(), buildStats());
+        content.getChildren().add(LearnerPageChrome.backRow());
+        getChildren().addAll(buildHero(), buildStats());
 
         switch (result.status()) {
-            case VALIDATED -> content.getChildren().addAll(
+            case VALIDATED -> content.getChildren().add(LearnerPageChrome.backRow());
+        getChildren().addAll(
                     buildNextStopCard(),
                     buildObjectsCard(),
                     buildValidatedLinks()
             );
-            case FAILED -> content.getChildren().addAll(
+            case FAILED -> content.getChildren().add(LearnerPageChrome.backRow());
+        getChildren().addAll(
                     buildObjectsCard(),
                     buildFailedActions()
             );
-            case WAITING -> content.getChildren().addAll(
+            case WAITING -> content.getChildren().add(LearnerPageChrome.backRow());
+        getChildren().addAll(
                     buildWaitingCard(),
                     buildWaitingActions()
             );
@@ -160,7 +165,8 @@ public class LearnerAssessmentResultPage extends VBox {
     private FlowPane buildStats() {
         FlowPane stats = new FlowPane(12, 12);
         stats.getStyleClass().add("assessment-stats");
-        stats.getChildren().addAll(
+        stats.getChildren().add(LearnerPageChrome.backRow());
+        getChildren().addAll(
                 statCard("Bonnes réponses",
                         result.correctAnswers() + " / " + result.autoQuestionCount() + " QCM",
                         "fth-check-circle", "assessment-stat-green"),
@@ -313,9 +319,11 @@ public class LearnerAssessmentResultPage extends VBox {
                 });
                 actions.getChildren().add(retry);
             }
-            actions.getChildren().addAll(buildObjectsButton(), buildStationButton());
+            actions.getChildren().add(LearnerPageChrome.backRow());
+        getChildren().addAll(buildObjectsButton(), buildStationButton());
 
-            card.getChildren().addAll(title, counter, info, actions);
+            card.getChildren().add(LearnerPageChrome.backRow());
+        getChildren().addAll(title, counter, info, actions);
         } else {
             Label title = new Label("Échec définitif");
             title.getStyleClass().add("assessment-actions-title");
@@ -331,7 +339,8 @@ public class LearnerAssessmentResultPage extends VBox {
             HBox actions = new HBox(10, buildObjectsButton(), buildStationButton());
             actions.setAlignment(Pos.CENTER_LEFT);
 
-            card.getChildren().addAll(title, counter, rule, actions);
+            card.getChildren().add(LearnerPageChrome.backRow());
+        getChildren().addAll(title, counter, rule, actions);
         }
 
         return card;
@@ -497,3 +506,4 @@ public class LearnerAssessmentResultPage extends VBox {
         region.setMaxSize(size, size);
     }
 }
+

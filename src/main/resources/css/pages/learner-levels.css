@@ -96,3 +96,21 @@
     -fx-padding: 4 10;
 }
 .levels-info-box { -fx-padding: 2 0 0 0; }
+.levels-arrow {
+    -fx-icon-color: -pylo-primary;
+    -fx-icon-size: 14px;
+}
+.levels-connector-down {
+    -fx-min-width: 10;
+    -fx-pref-width: 10;
+    -fx-max-width: 10;
+    -fx-min-height: 34;
+    -fx-pref-height: 34;
+    -fx-max-height: 34;
+    -fx-background-color: transparent;
+    -fx-border-color: -pylo-primary;
+    -fx-border-width: 0 4 0 0;
+    -fx-border-style: segments(6, 6) line-cap round;
+}
+.levels-connector-down-todo { -fx-border-color: #D8CEE9; }
+.levels-connector-active { -fx-border-color: -pylo-primary; }

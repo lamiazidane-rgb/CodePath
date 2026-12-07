@@ -54,6 +54,7 @@ public class LearnerFoundObjectsPage extends VBox {
         loadStylesheet("/css/pages/learner-station.css");
         loadStylesheet("/css/pages/learner-found-objects.css");
 
+        getChildren().add(LearnerPageChrome.backRow());
         getChildren().addAll(buildHeader(), buildFiltersCard(), buildListHeader(), listHost);
         refresh();
     }
@@ -352,3 +353,4 @@ public class LearnerFoundObjectsPage extends VBox {
         }
     }
 }
+

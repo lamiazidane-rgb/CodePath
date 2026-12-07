@@ -41,14 +41,14 @@ public class LearnerLevelsPage extends VBox {
         }
         getStylesheets().add(stylesheet.toExternalForm());
 
-        getChildren().addAll(buildHeader(), buildMapCard(), buildInfoCard());
-        showHint("Clique sur un niveau validé ou en cours pour ouvrir la station. Les niveaux verrouillés affichent ce qu'il reste à faire avant.");
+        getChildren().addAll(LearnerPageChrome.backRow(), buildHeader(), buildMapCard(), buildInfoCard());
+        showHint("Clique sur un niveau valide ou en cours pour ouvrir la station. Les niveaux verrouilles affichent ce qu'il reste a faire.");
     }
 
     private VBox buildHeader() {
         Label title = new Label("Mes niveaux");
         title.getStyleClass().add("page-title");
-        Text subtitle = new Text("Suis ton parcours station par station jusqu'au trésor final.");
+        Text subtitle = new Text("Suis ton parcours station par station jusqu'au tresor final.");
         subtitle.getStyleClass().add("levels-subtitle");
         subtitle.setWrappingWidth(620);
         return new VBox(4, title, subtitle);
@@ -57,70 +57,70 @@ public class LearnerLevelsPage extends VBox {
     private VBox buildMapCard() {
         Label title = new Label("Carte des niveaux");
         title.getStyleClass().add("section-title");
-        Label subtitle = new Label("Un parcours sinueux, comme une vraie chasse au trésor.");
+        Label subtitle = new Label("Un parcours en serpentin, comme une vraie chasse au tresor.");
         subtitle.getStyleClass().add("levels-map-subtitle");
         VBox copy = new VBox(2, title, subtitle);
 
-        Label counter = new Label(validatedCount() + " / " + stations.size() + " validés");
+        Label counter = new Label(validatedCount() + " / " + stations.size() + " valides");
         counter.getStyleClass().add("route-counter");
 
         HBox header = new HBox(12, copy, spacer(), counter);
         header.setAlignment(Pos.CENTER_LEFT);
 
-        VBox rows = new VBox(8);
-        rows.getChildren().add(buildRouteRow(0, 1, 2, true));
-        rows.getChildren().add(buildConnectorRow(true));
-        rows.getChildren().add(buildRouteRow(4, 3, -1, false));
+        VBox rows = new VBox(6);
+        rows.getChildren().add(buildTopRow());
+        rows.getChildren().add(buildConnectorRow());
+        rows.getChildren().add(buildBottomRow());
 
         VBox card = new VBox(14, header, rows);
         card.getStyleClass().addAll("card", "levels-map-card");
         return card;
     }
 
-    private HBox buildRouteRow(int a, int b, int c, boolean leftToRight) {
+    private HBox buildTopRow() {
+        // 01 -> 02 -> 03 (gauche a droite)
         HBox row = new HBox(0);
         row.setAlignment(Pos.TOP_CENTER);
-        if (leftToRight) {
-            row.getChildren().add(buildNode(stations.get(a), a));
-            row.getChildren().add(routeLine(lineClass(a + 1), true));
-            row.getChildren().add(buildNode(stations.get(b), b));
-            row.getChildren().add(routeLine(lineClass(b + 1), true));
-            row.getChildren().add(buildNode(stations.get(c), c));
-        } else {
-            row.getChildren().add(buildNode(stations.get(a), a));
-            row.getChildren().add(routeLine(lineClass(a), false));
-            row.getChildren().add(buildNode(stations.get(b), b));
-            row.getChildren().add(routeLine(lineClass(b), false));
-            row.getChildren().add(buildTreasureNode());
-        }
+        row.getChildren().add(buildNode(stations.get(0), 0));
+        row.getChildren().add(routeLine(lineClass(1), "fth-arrow-right"));
+        row.getChildren().add(buildNode(stations.get(1), 1));
+        row.getChildren().add(routeLine(lineClass(2), "fth-arrow-right"));
+        row.getChildren().add(buildNode(stations.get(2), 2));
         return row;
     }
 
-    private HBox buildConnectorRow(boolean downOnRight) {
+    private HBox buildConnectorRow() {
+        // virage vertical a droite : descend de 03 vers 04
         Region left = new Region();
         Region middle = new Region();
-        Region right = new Region();
         HBox.setHgrow(left, Priority.ALWAYS);
         HBox.setHgrow(middle, Priority.ALWAYS);
-        HBox.setHgrow(right, Priority.ALWAYS);
 
+        VBox railBox = new VBox(2);
+        railBox.setAlignment(Pos.TOP_CENTER);
         Region rail = new Region();
-        rail.getStyleClass().addAll("levels-connector", downOnRight ? "levels-connector-active" : "levels-connector-todo");
-        rail.setMinWidth(10);
-        rail.setPrefWidth(10);
-        rail.setMaxWidth(10);
-        rail.setMinHeight(44);
-        rail.setPrefHeight(44);
-        rail.setMaxHeight(44);
+        rail.getStyleClass().addAll("levels-connector-down",
+                currentStationIndex >= 3 ? "levels-connector-active" : "levels-connector-down-todo");
+        FontIcon down = new FontIcon("fth-arrow-down");
+        down.getStyleClass().add("levels-arrow-down");
+        railBox.getChildren().addAll(rail, down);
 
-        HBox row = new HBox();
+        HBox row = new HBox(left, middle, railBox);
         row.setAlignment(Pos.CENTER);
-        if (downOnRight) {
-            row.getChildren().addAll(left, middle, rail);
-        } else {
-            row.getChildren().addAll(rail, middle, right);
-        }
-        row.setPadding(new Insets(0, 58, 0, 58));
+        row.setPadding(new Insets(0, 86, 0, 0));
+        return row;
+    }
+
+    private HBox buildBottomRow() {
+        // affiche gauche->droite : Terminus(06) - 05 - 04, sens de parcours : 04 -> 05 -> 06
+        // donc 04 est sous 03
+        HBox row = new HBox(0);
+        row.setAlignment(Pos.TOP_CENTER);
+        row.getChildren().add(buildTreasureNode());
+        row.getChildren().add(routeLine(lineClass(5, true), "fth-arrow-left"));
+        row.getChildren().add(buildNode(stations.get(4), 4)); // Station 05
+        row.getChildren().add(routeLine(lineClass(4, true), "fth-arrow-left"));
+        row.getChildren().add(buildNode(stations.get(3), 3)); // Station 04
         return row;
     }
 
@@ -145,13 +145,13 @@ public class LearnerLevelsPage extends VBox {
         labels.setMinHeight(72);
 
         if (station.status() == LearnerStation.Status.VALIDATED) {
-            Label stamp = new Label("VALIDÉ");
+            Label stamp = new Label("VALIDE");
             stamp.getStyleClass().add("route-stamp");
             labels.getChildren().add(stamp);
         } else if (station.status() == LearnerStation.Status.CURRENT) {
             Label here = new Label("Tu es ici");
             here.getStyleClass().add("route-here");
-            Label progress = new Label(station.coursesDone() + "/" + station.coursesTotal() + " cours • "
+            Label progress = new Label(station.coursesDone() + "/" + station.coursesTotal() + " cours - "
                     + station.exercisesDoneCount() + "/" + station.exercisesTotalCount() + " exos");
             progress.getStyleClass().add("route-progress");
             progress.setWrapText(true);
@@ -159,7 +159,7 @@ public class LearnerLevelsPage extends VBox {
             progress.setMaxWidth(150);
             labels.getChildren().addAll(here, progress);
         } else {
-            Label locked = new Label("Verrouillé");
+            Label locked = new Label("Verrouille");
             locked.getStyleClass().add("route-locked-label");
             labels.getChildren().add(locked);
         }
@@ -178,7 +178,7 @@ public class LearnerLevelsPage extends VBox {
             node.getStyleClass().add("route-station-current");
         }
         if (station.status() == LearnerStation.Status.LOCKED) {
-            Tooltip.install(node, new Tooltip("Valide d'abord le niveau précédent pour débloquer cette station."));
+            Tooltip.install(node, new Tooltip("Valide d'abord le niveau precedent pour debloquer cette station."));
         }
         return node;
     }
@@ -193,10 +193,13 @@ public class LearnerLevelsPage extends VBox {
         StackPane dot = new StackPane(halo, ring, icon);
         fixSize(dot, 72);
 
-        Label number = new Label("TERMINUS");
+        Label number = new Label("STATION 06");
         number.getStyleClass().add("route-station-number");
-        Label name = new Label("Trésor final");
+        Label name = new Label("Terminus - Tresor final");
         name.getStyleClass().add("route-station-name");
+        name.setWrapText(true);
+        name.setAlignment(Pos.CENTER);
+        name.setMaxWidth(150);
         Label hint = new Label("Valide tous les niveaux");
         hint.getStyleClass().add("route-locked-label");
 
@@ -212,24 +215,27 @@ public class LearnerLevelsPage extends VBox {
         return node;
     }
 
-    private Region routeLine(String styleClass, boolean horizontal) {
+    private HBox routeLine(String styleClass, String arrowIcon) {
         Region line = new Region();
         line.getStyleClass().addAll("levels-line", styleClass);
         line.setMinHeight(8);
         line.setPrefHeight(8);
         line.setMaxHeight(8);
-        line.setMinWidth(40);
+        line.setMinWidth(24);
         HBox.setHgrow(line, Priority.ALWAYS);
-        if (!horizontal) {
-            line.setOpacity(0.9);
+
+        FontIcon arrow = new FontIcon(arrowIcon);
+        arrow.getStyleClass().add("levels-arrow");
+
+        HBox box = new HBox(4, line, arrow);
+        box.setAlignment(Pos.CENTER);
+        HBox.setHgrow(box, Priority.ALWAYS);
+        box.setTranslateY(24);
+        // keep arrow visually on the line end
+        if ("fth-arrow-left".equals(arrowIcon)) {
+            box.getChildren().setAll(arrow, line);
         }
-        VBox wrapperPad = new VBox(line);
-        wrapperPad.setAlignment(Pos.TOP_CENTER);
-        wrapperPad.setPadding(new Insets(24, 0, 0, 0));
-        HBox.setHgrow(wrapperPad, Priority.ALWAYS);
-        // return as Region via a simple holder not possible; use HBox-friendly region
-        line.setTranslateY(24);
-        return line;
+        return box;
     }
 
     private void handleStationClick(LearnerStation station) {
@@ -260,15 +266,16 @@ public class LearnerLevelsPage extends VBox {
 
     private void showLockedInfo(LearnerStation station) {
         infoBox.getChildren().clear();
-        Label badge = new Label("Niveau verrouillé");
+        Label badge = new Label("Niveau verrouille");
         badge.getStyleClass().add("levels-locked-badge");
         Label name = new Label(station.label());
         name.getStyleClass().add("levels-info-title");
-        Label text = new Label("Valide d'abord le niveau précédent pour débloquer cette station. " + stationService.remainingSummary(previousOf(station)));
+        LearnerStation previous = previousOf(station);
+        String prevSummary = previous == null ? "" : " " + stationService.remainingSummary(previous);
+        Label text = new Label("Valide d'abord le niveau precedent pour debloquer cette station." + prevSummary);
         text.getStyleClass().add("levels-info-text");
         text.setWrapText(true);
 
-        LearnerStation previous = previousOf(station);
         Button openPrev = new Button("Voir le niveau en cours");
         openPrev.getStyleClass().add("station-secondary-button");
         openPrev.setOnAction(e -> {
@@ -294,12 +301,22 @@ public class LearnerLevelsPage extends VBox {
     }
 
     private String lineClass(int targetIndex) {
+        return lineClass(targetIndex, false);
+    }
+
+    private String lineClass(int targetIndex, boolean bottomRow) {
+        // bottomRow targetIndex refers to station index being reached in flow direction
         if (targetIndex >= 0 && targetIndex < stations.size()
                 && stations.get(targetIndex).status() == LearnerStation.Status.VALIDATED) {
             return "route-line-done";
         }
         if (targetIndex == currentStationIndex) {
             return "route-line-current";
+        }
+        // special case: line leading to terminus (index 5 means after station 05)
+        if (targetIndex >= stations.size()) {
+            boolean allDone = stations.stream().allMatch(s -> s.status() == LearnerStation.Status.VALIDATED);
+            return allDone ? "route-line-done" : "route-line-todo";
         }
         return "route-line-todo";
     }

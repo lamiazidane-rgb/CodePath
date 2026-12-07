@@ -78,6 +78,7 @@ public class LearnerAssessmentTestPage extends VBox {
 
         VBox body = buildBody();
         VBox.setVgrow(body, Priority.ALWAYS);
+        getChildren().add(LearnerPageChrome.backRow());
         getChildren().addAll(buildBanner(), body);
         showQuestion(0);
 
@@ -100,7 +101,8 @@ public class LearnerAssessmentTestPage extends VBox {
         VBox body = new VBox(16);
         body.getStyleClass().add("assessment-body");
         body.setMaxWidth(1000);
-        body.getChildren().addAll(questionRow, buildNavigation());
+        body.getChildren().add(LearnerPageChrome.backRow());
+        getChildren().addAll(questionRow, buildNavigation());
 
         StackPane wrap = new StackPane(body);
         wrap.setAlignment(Pos.TOP_CENTER);
@@ -135,7 +137,8 @@ public class LearnerAssessmentTestPage extends VBox {
         FontIcon clock = new FontIcon("fth-clock");
         clock.getStyleClass().add("assessment-timer-icon");
         timerLabel.getStyleClass().add("assessment-timer-text");
-        timerChip.getChildren().addAll(clock, timerLabel);
+        timerChip.getChildren().add(LearnerPageChrome.backRow());
+        getChildren().addAll(clock, timerLabel);
         if (definition.durationSeconds() <= 0) {
             timerChip.setVisible(false);
             timerChip.setManaged(false);
@@ -448,3 +451,4 @@ public class LearnerAssessmentTestPage extends VBox {
         region.setMaxSize(size, size);
     }
 }
+

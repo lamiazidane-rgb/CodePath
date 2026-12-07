@@ -30,3 +30,35 @@
 .app-root {
     -fx-background-color: -pylo-bg;
 }
+/* ===== Bouton retour global ===== */
+.page-back-row { -fx-padding: 0 0 2 0; }
+.back-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 10;
+    -fx-border-color: -pylo-border;
+    -fx-border-radius: 10;
+    -fx-text-fill: -pylo-primary-dark;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 6 12 6 10;
+    -fx-cursor: hand;
+    -fx-graphic-text-gap: 8;
+}
+.back-button:hover { -fx-background-color: -pylo-primary-soft; -fx-border-color: #D7C6F5; }
+.back-button .ikonli-font-icon { -fx-icon-color: -pylo-primary; -fx-icon-size: 13px; }
+
+/* ===== Search / notifications menus ===== */
+.search-results-menu { -fx-min-width: 360; }
+.search-cat-label { -fx-text-fill: -pylo-muted; -fx-font-size: 9px; -fx-font-weight: bold; -fx-padding: 8 10 4 10; }
+.notif-menu { -fx-min-width: 360; }
+.notif-header { -fx-padding: 8 10 6 10; }
+.notif-title { -fx-text-fill: -pylo-text; -fx-font-size: 13px; -fx-font-weight: bold; }
+.notif-mark-read { -fx-background-color: transparent; -fx-text-fill: -pylo-primary; -fx-font-size: 10px; -fx-font-weight: bold; -fx-cursor: hand; -fx-padding: 4 6; }
+.notif-mark-read:hover { -fx-underline: true; -fx-background-color: -pylo-primary-soft; -fx-background-radius: 6; }
+.notif-item { -fx-padding: 10 10; -fx-background-radius: 10; -fx-min-width: 330; -fx-max-width: 360; }
+.notif-item-unread { -fx-background-color: #F7F2FF; }
+.notif-item-icon { -fx-icon-color: -pylo-primary; -fx-icon-size: 15px; }
+.notif-item-title { -fx-text-fill: -pylo-text; -fx-font-size: 11px; -fx-font-weight: bold; }
+.notif-item-detail { -fx-text-fill: -pylo-muted; -fx-font-size: 10px; }
+.notif-item-time { -fx-text-fill: #9A90A8; -fx-font-size: 9px; }
+.notif-empty { -fx-text-fill: -pylo-muted; -fx-font-size: 11px; -fx-padding: 14 12; }

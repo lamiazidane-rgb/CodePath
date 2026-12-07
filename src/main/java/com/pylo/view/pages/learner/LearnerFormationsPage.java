@@ -39,6 +39,7 @@ public class LearnerFormationsPage extends VBox {
         loadStylesheet("/css/pages/learner-station.css");
         loadStylesheet("/css/pages/learner-formations.css");
 
+        getChildren().add(LearnerPageChrome.backRow());
         getChildren().addAll(buildHeader(), buildCurrentBanner(), buildCatalog());
     }
 
@@ -361,3 +362,4 @@ public class LearnerFormationsPage extends VBox {
         return region;
     }
 }
+
