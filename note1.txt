@@ -1,7 +1,0 @@
-Do not run blind .replace() loops that overwrite clean UTF-8 text across unrelated files. Instead, do a full scan of all files in src/ (Java, FXML, CSS, properties/resources) and all .bat scripts:
-
-Audit first: Write a Python script that reads every file as raw bytes, checks if it is valid UTF-8, and prints every line containing any non-ASCII character (ord(ch) > 127) grouped by file path so we can see all strings across the whole app at once.
-
-Fix only corrupted strings: For any string that shows mojibake or corrupted French characters (such as Ã©, Ã¨, Ã , Ãª, Ã´, Ã¹, Ã§, Ã‰, â‚¬, â€, Â«, Â», Â, or replacement symbols), restore the exact intended French text in valid UTF-8 without BOM while keeping already-clean UTF-8 strings intact.
-
-Re-audit and compile: Run the non-ASCII audit script again to confirm no mojibake sequences remain, then run mvn -q -DskipTests compile and list every file you modified.
