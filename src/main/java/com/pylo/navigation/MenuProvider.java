@@ -13,9 +13,9 @@ public final class MenuProvider {
         return switch (role) {
             case ADMIN -> List.of(
                     new MenuEntry("Tableau de bord", "fth-grid", Route.DASHBOARD),
-                    new MenuEntry("Gestion des utilisateurs", "fth-users", Route.USERS_MANAGEMENT),
-                    new MenuEntry("Gestion des enseignants", "fth-briefcase", Route.TEACHERS_MANAGEMENT),
-                    new MenuEntry("Gestion des apprenants", "fth-user-check", Route.LEARNERS_MANAGEMENT),
+                    new MenuEntry("Utilisateurs", "fth-users", Route.USERS_MANAGEMENT),
+                    new MenuEntry("Enseignants", "fth-briefcase", Route.TEACHERS_MANAGEMENT),
+                    new MenuEntry("Apprenants", "fth-user-check", Route.LEARNERS_MANAGEMENT),
                     new MenuEntry("Paramètres", "fth-settings", Route.SETTINGS));
 
             case TEACHER -> List.of(

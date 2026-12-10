@@ -1,0 +1,18 @@
+/* ==========================================================================
+   Espace ADMINISTRATEUR — page « Gestion des apprenants »
+   Avatar et pastille de station. Complète css/pages/admin.css.
+   ========================================================================== */
+
+.admin-avatar-learner {
+    -fx-background-color: #F4ECFF;
+    -fx-text-fill: #8B3DFF;
+    -fx-border-color: #DEC7FF;
+}
+
+.admin-chip-station {
+    -fx-background-color: #F4ECFF;
+    -fx-background-radius: 4;
+    -fx-border-radius: 4;
+    -fx-border-color: #DEC7FF;
+    -fx-text-fill: #8B3DFF;
+}

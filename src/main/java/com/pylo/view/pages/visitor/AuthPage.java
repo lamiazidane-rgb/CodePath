@@ -67,6 +67,9 @@ public final class AuthPage extends ScrollPane {
     private static final String EMAIL_REGEX = "[^@\\s]+@[^@\\s]+\\.[^@\\s]+";
     private static final double WIDE_FROM = 1024;
 
+    /** Règles imposées au mot de passe à l'inscription. */
+    private static final int MIN_PASSWORD = 8;
+
     private final boolean register;
     private final Handler handler;
     private final Runnable switchMode;
@@ -77,6 +80,8 @@ public final class AuthPage extends ScrollPane {
     private final TextField email = new TextField();
     private final PasswordField password = new PasswordField();
     private final TextField passwordText = new TextField();
+    private final PasswordField confirmPassword = new PasswordField();
+    private final TextField confirmPasswordText = new TextField();
     private final TextField forgotEmail = new TextField();
 
     private final Label banner = new Label();
@@ -122,7 +127,7 @@ public final class AuthPage extends ScrollPane {
         widthProperty().addListener((o, a, b) -> layoutSplit(b.doubleValue() >= WIDE_FROM));
     }
 
-    /* ================================================================ mise en page */
+    /* ===mise en page */
 
     private void layoutSplit(boolean wide) {
         split.getChildren().clear();
@@ -161,7 +166,7 @@ public final class AuthPage extends ScrollPane {
         return c;
     }
 
-    /* ================================================================ panneau gauche */
+    /* == panneau gauche */
 
     private StackPane leftPanel() {
         Button back = button("\u2190  Accueil", goHome, "au-back");
@@ -306,7 +311,7 @@ public final class AuthPage extends ScrollPane {
         new ParallelTransition(shadowScale, shadowFade).play();
     }
 
-    /* ================================================================ panneau droit */
+    /* panneau droit */
 
     private StackPane rightPanel() {
         banner.getStyleClass().add("au-banner");
@@ -366,7 +371,7 @@ public final class AuthPage extends ScrollPane {
             subtitle.setText("Recevez un lien de réinitialisation par e-mail");
             showView(forgotView);
         }, "au-link");
-        VBox pass = field("Mot de passe", passwordControl("\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022"));
+        VBox pass = field("Mot de passe", passwordControl(password, passwordText, "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022"));
 
         email.setPromptText("etudiant@pylo.dev");
         email.getStyleClass().add("au-input");
@@ -400,6 +405,8 @@ public final class AuthPage extends ScrollPane {
         email.setOnAction(e -> submit());
         password.setOnAction(e -> submit());
         passwordText.setOnAction(e -> submit());
+        confirmPassword.setOnAction(e -> submit());
+        confirmPasswordText.setOnAction(e -> submit());
 
         VBox lastNameField = field("Nom", lastName);
         VBox firstNameField = field("Prénom", firstName);
@@ -408,10 +415,16 @@ public final class AuthPage extends ScrollPane {
         HBox.setHgrow(lastNameField, Priority.ALWAYS);
         HBox.setHgrow(firstNameField, Priority.ALWAYS);
 
-        VBox pass = field("Mot de passe", passwordControl("\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022"));
+        VBox pass = field("Mot de passe", passwordControl(password, passwordText, "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022"));
+        VBox confirm = field("Confirmer le mot de passe",
+                passwordControl(confirmPassword, confirmPasswordText, "Retapez votre mot de passe"));
+
+        Label hint = lbl("Au moins " + MIN_PASSWORD
+                + " caractères, une lettre majuscule et un chiffre.", "au-hint-password");
+        hint.setWrapText(true);
 
         Button submit = submitButton("S'inscrire", this::submit);
-        VBox view = new VBox(16, names, field("E-mail", email), pass, submit);
+        VBox view = new VBox(16, names, field("E-mail", email), pass, confirm, hint, submit);
         VBox.setMargin(submit, new Insets(4, 0, 0, 0));
         return view;
     }
@@ -448,7 +461,7 @@ public final class AuthPage extends ScrollPane {
         }
     }
 
-    /* ================================================================ composants */
+    /* = composants */
 
     private VBox field(String label, Node control) {
         VBox box = new VBox(6, lbl(label, "au-label"), control);
@@ -457,29 +470,29 @@ public final class AuthPage extends ScrollPane {
     }
 
     /** Champ mot de passe avec bouton « Voir / Masquer » à droite. */
-    private Node passwordControl(String prompt) {
-        password.setPromptText(prompt);
-        passwordText.setPromptText(prompt);
-        password.getStyleClass().addAll("au-input", "au-input-pw");
-        passwordText.getStyleClass().addAll("au-input", "au-input-pw");
-        passwordText.textProperty().bindBidirectional(password.textProperty());
-        passwordText.setVisible(false);
-        passwordText.setManaged(false);
+    private Node passwordControl(PasswordField field, TextField plain, String prompt) {
+        field.setPromptText(prompt);
+        plain.setPromptText(prompt);
+        field.getStyleClass().addAll("au-input", "au-input-pw");
+        plain.getStyleClass().addAll("au-input", "au-input-pw");
+        plain.textProperty().bindBidirectional(field.textProperty());
+        plain.setVisible(false);
+        plain.setManaged(false);
 
         Button see = new Button("Voir");
         see.getStyleClass().add("au-see");
         see.setCursor(Cursor.HAND);
         see.setFocusTraversable(false);
         see.setOnAction(e -> {
-            boolean show = !passwordText.isVisible();
-            passwordText.setVisible(show);
-            passwordText.setManaged(show);
-            password.setVisible(!show);
-            password.setManaged(!show);
+            boolean show = !plain.isVisible();
+            plain.setVisible(show);
+            plain.setManaged(show);
+            field.setVisible(!show);
+            field.setManaged(!show);
             see.setText(show ? "Masquer" : "Voir");
         });
 
-        StackPane box = new StackPane(password, passwordText, see);
+        StackPane box = new StackPane(field, plain, see);
         StackPane.setAlignment(see, Pos.CENTER_RIGHT);
         StackPane.setMargin(see, new Insets(0, 12, 0, 0));
         return box;
@@ -492,7 +505,7 @@ public final class AuthPage extends ScrollPane {
         return b;
     }
 
-    /* ================================================================ validation */
+    /* ==validation */
 
     private void submit() {
         hideBanner();
@@ -509,13 +522,16 @@ public final class AuthPage extends ScrollPane {
             showBanner("Veuillez saisir une adresse e-mail valide.", true);
             return;
         }
-        if (register && pass.length() < 6) {
-            showBanner("Le mot de passe doit contenir au moins 6 caract\u00e8res.", true);
-            return;
-        }
         if (!register && pass.isEmpty()) {
             showBanner("Veuillez saisir votre mot de passe.", true);
             return;
+        }
+        if (register) {
+            String problem = passwordProblem(pass, confirmPassword.getText());
+            if (problem != null) {
+                showBanner(problem, true);
+                return;
+            }
         }
 
         String fullName = register ? givenName + " " + surname : null;
@@ -523,6 +539,36 @@ public final class AuthPage extends ScrollPane {
         if (error != null && !error.isEmpty()) {
             showBanner(error, true);
         }
+    }
+
+    /**
+     * Renvoie le premier problème du mot de passe saisi, ou null s'il est valide.
+     * Les règles sont celles de la politique : longueur, majuscule, chiffre,
+     * et confirmation identique.
+     */
+    private static String passwordProblem(String pass, String confirmation) {
+        String password = pass == null ? "" : pass;
+        String again = confirmation == null ? "" : confirmation;
+
+        if (password.isEmpty()) {
+            return "Veuillez saisir un mot de passe.";
+        }
+        if (password.length() < MIN_PASSWORD) {
+            return "Le mot de passe doit contenir au moins " + MIN_PASSWORD + " caractères.";
+        }
+        if (password.chars().noneMatch(Character::isUpperCase)) {
+            return "Le mot de passe doit contenir au moins une lettre majuscule.";
+        }
+        if (password.chars().noneMatch(Character::isDigit)) {
+            return "Le mot de passe doit contenir au moins un chiffre.";
+        }
+        if (again.isEmpty()) {
+            return "Veuillez confirmer votre mot de passe.";
+        }
+        if (!password.equals(again)) {
+            return "Les deux mots de passe ne sont pas identiques.";
+        }
+        return null;
     }
 
     private void sendReset() {
@@ -552,7 +598,7 @@ public final class AuthPage extends ScrollPane {
         return register;
     }
 
-    /* ================================================================ utilitaires */
+    /* ======= utilitaires */
 
     private Node img(String file, ObservableValue<? extends Number> width, double aspect) {
         DoubleBinding w = Bindings.createDoubleBinding(() -> Math.max(0, width.getValue().doubleValue()), width);

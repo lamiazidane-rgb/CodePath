@@ -1,5 +1,6 @@
 package com.pylo.navigation;
 
+import com.pylo.view.pages.admin.*;
 import com.pylo.view.pages.learner.LearnerAssessmentResultPage;
 import com.pylo.view.pages.learner.LearnerAssessmentTestPage;
 import com.pylo.view.pages.learner.LearnerCoursePage;
@@ -10,7 +11,6 @@ import com.pylo.view.pages.learner.LearnerFoundObjectsPage;
 import com.pylo.view.pages.learner.LearnerLevelsPage;
 import com.pylo.view.pages.learner.LearnerResultsPage;
 import com.pylo.view.pages.learner.LearnerStationPage;
-import com.pylo.view.pages.admin.AdminDashboardPage;
 import com.pylo.view.pages.teacher.cours.CoursView;
 import com.pylo.view.pages.teacher.dashboard.DashboardView;
 import com.pylo.view.pages.teacher.exercice.ExerciceView;
@@ -56,8 +56,18 @@ public final class PageRegistry {
         register(Role.TEACHER, Route.TESTS_MANAGEMENT, TestView::new);
 
         // ======== ADMINISTRATEUR ========
+        // ======== ADMINISTRATEUR ========
         register(Role.ADMIN, Route.DASHBOARD, AdminDashboardPage::new);
-    }
+        register(Role.ADMIN, Route.USERS_MANAGEMENT, AdminUsersPage::new);
+        register(Role.ADMIN, Route.TEACHERS_MANAGEMENT, AdminTeachersPage::new);
+        register(Role.ADMIN, Route.LEARNERS_MANAGEMENT, AdminLearnersPage::new);
+        register(Role.ADMIN, Route.SETTINGS, AdminSettingsPage::new);
+        register(Role.ADMIN, Route.NOTIFICATIONS, AdminNotificationsPage::new);
+
+        register(Role.LEARNER, Route.NOTIFICATIONS, AdminNotificationsPage::new);
+        register(Role.TEACHER, Route.NOTIFICATIONS, AdminNotificationsPage::new);
+        }
+
 
     private PageRegistry() {}
 
