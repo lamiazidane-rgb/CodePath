@@ -27,7 +27,7 @@ public final class DemoUserService implements UserService {
         users.put(Role.TEACHER, new Enseignant(
                 2, "Martin", "Sophie", "sophie@pylo.com", "123456"));
         users.put(Role.ADMIN, new Administrateur(
-                3, "Durand", "Alex", "admin@pylo.dev", "PyloAdmin123"));
+                3, "Admin", "fg ", "admin@gmail.com", "123123"));
         return users;
     }
 }

@@ -1,0 +1,18 @@
+/* ==========================================================================
+   Espace ADMINISTRATEUR — page « Gestion des enseignants »
+   Avatar et pastille de périmètre. Complète css/pages/admin.css.
+   ========================================================================== */
+
+.admin-avatar-teacher {
+    -fx-background-color: #FFF5D6;
+    -fx-text-fill: #20232C;
+    -fx-border-color: #F7E4A8;
+}
+
+.admin-chip-neutral {
+    -fx-background-color: #F1F2F6;
+    -fx-background-radius: 4;
+    -fx-border-radius: 4;
+    -fx-border-color: transparent;
+    -fx-text-fill: #363B49;
+}

@@ -95,7 +95,6 @@ public class Topbar extends HBox {
                 buildDivider(),
                 navBox,
                 spacer,
-                buildSearchBox(),
                 buildBell(),
                 buildDivider(),
                 buildUserBox()

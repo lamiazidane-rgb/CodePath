@@ -21,9 +21,9 @@ public enum Route {
     HELP("Centre d'aide"),
 
     // Administrateur
-    USERS_MANAGEMENT("Gestion des utilisateurs"),
-    TEACHERS_MANAGEMENT("Gestion des enseignants"),
-    LEARNERS_MANAGEMENT("Gestion des apprenants"),
+    USERS_MANAGEMENT("Utilisateurs"),
+    TEACHERS_MANAGEMENT("Enseignants"),
+    LEARNERS_MANAGEMENT("Apprenants"),
     SETTINGS("Paramètres"),
 
     // Enseignant
